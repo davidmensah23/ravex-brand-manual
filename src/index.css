@@ -440,12 +440,6 @@ p {
   margin: 28px 0;
 }
 
-.split {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 28px;
-}
-
 .trio {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -2190,7 +2184,6 @@ input[type="range"]::-moz-range-thumb {
     font-size: 84px;
   }
 
-  .split,
   .trio,
   .evo-grid,
   .caps-compare,

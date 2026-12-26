@@ -264,18 +264,6 @@ function Introduction() {
         title="Introduction"
         lede="Ravex Consult is an Accra studio for Ghanaian and international businesses. The work is practical: clean up repetitive work, build solid digital products, and put AI to work where it actually saves time."
       />
-      <div className="block split">
-        <p className="note">
-          This manual keeps every sign, object, garment and screen looking like it came from the same studio. The rules come
-          from the working brand guide. This edition makes them visual, and it adds the optical notes from the draft
-          guideline: how the lowercase wordmark was drawn, how type should sit, and how the brand patterns are built.
-        </p>
-        <p className="note">
-          Logos come from the master SVG files. Never redraw, retype or recolour the wordmark. Pick the file that matches
-          the background. The R. icon stays in the system for avatars, favicons and compact places where the full wordmark
-          cannot fit.
-        </p>
-      </div>
       <ol className="contents-list">
         {SECTIONS.slice(1).map((section) => (
           <li key={section.id}>
