@@ -10,7 +10,16 @@ import {
   copyText,
   type SurfaceId,
 } from './brand'
+import {
+  CopyToast,
+  EraCompare,
+  GalleryLightbox,
+  SectionDock,
+  WordmarkPins,
+} from './editorial'
 import { AnimatedWordmark, ConstructionMark, IconMark, WordmarkMark } from './marks'
+import { scrollToId } from './motion'
+import { useEditorialMotion } from './useEditorialMotion'
 
 const LEADING = [
   { pt: 20, label: '20 pt', status: 'Too tight. Lines sit too close at 18 pt.' },
@@ -72,6 +81,7 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [onCover, setOnCover] = useState(true)
+  useEditorialMotion()
   const activeIndex = Math.max(
     0,
     SECTIONS.findIndex((section) => section.id === active),
@@ -122,7 +132,7 @@ export default function App() {
   function goTo(index: number) {
     const section = SECTIONS[index]
     if (!section) return
-    document.getElementById(section.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    scrollToId(section.id)
   }
 
   return (
@@ -218,8 +228,10 @@ export default function App() {
         </footer>
       </main>
 
+      <SectionDock active={active} hidden={onCover || menuOpen} />
+
       {onCover || menuOpen ? null : (
-      <nav className="pager" aria-label="Section pagination">
+      <nav className="pager pager-mobile" aria-label="Section pagination">
         <button type="button" className="pager-btn" onClick={() => goTo(activeIndex - 1)} disabled={activeIndex === 0} aria-label="Previous section">
           ←
         </button>
@@ -303,6 +315,10 @@ function Evolution() {
 
       <div className="block">
         <h3>Before and after</h3>
+        <EraCompare
+          before={<img src="/assets/before/before-wordmark-caps.png" alt="Previous Ravex wordmark in capitals" />}
+          after={<WordmarkMark letter="#CF693D" dot="#1C1714" />}
+        />
         <div className="evo-grid">
           <figure>
             <div className="before-frame">
@@ -521,11 +537,26 @@ function WordmarkSection() {
               void applyFile(event.dataTransfer.files[0])
             }}
           >
-            <img
-              src={svgPath}
-              alt={mark === 'wordmark' ? 'ravex. wordmark' : 'R. icon'}
-              style={{ height: size, width: 'auto', maxWidth: '78%' }}
-            />
+            <div className="play-mark">
+              <img
+                src={svgPath}
+                alt={mark === 'wordmark' ? 'ravex. wordmark' : 'R. icon'}
+                style={{ height: size, width: 'auto', maxWidth: '78%' }}
+              />
+              {mark === 'wordmark' && size >= 48 ? (
+                <WordmarkPins
+                  tone={
+                    usingPhoto
+                      ? photoTone === 'dark'
+                        ? 'dark'
+                        : 'light'
+                      : surface.id === 'chocolate' || surface.id === 'black' || surface.id === 'terracotta'
+                        ? 'dark'
+                        : 'light'
+                  }
+                />
+              ) : null}
+            </div>
           </div>
           <div className="play-panel">
             <div className="segmented" role="group" aria-label="Mark">
@@ -697,6 +728,15 @@ function WordmarkSection() {
   )
 }
 
+const SWATCH_NOTES: Record<string, { note: string; against: string }> = {
+  '#F5F0E8': { note: 'Dialed down so the palette breathes', against: '#1C1714' },
+  '#1C1714': { note: 'Text & dark grounds', against: '#F5F0E8' },
+  '#CF693D': { note: 'Headlines and the wordmark', against: '#F5F0E8' },
+  '#F8F7F5': { note: 'Plain ground for websites', against: '#1C1714' },
+  '#CA4C16': { note: 'Buttons only', against: '#FFFFFF' },
+  '#0F602F': { note: 'Buttons only', against: '#FFFFFF' },
+}
+
 function ColourSection() {
   const [copied, setCopied] = useState('')
   const [fg, setFg] = useState('#1C1714')
@@ -704,10 +744,10 @@ function ColourSection() {
   const live = contrastRatio(fg, bg)
   const liveLabel = live >= 4.5 ? 'AA text' : live >= 3 ? 'Large text only' : 'Fails AA'
 
-  async function onCopy(hex: string, rgb: string) {
-    await copyText(`${hex} · RGB ${rgb}`)
+  async function onCopy(hex: string) {
+    await copyText(hex)
     setCopied(hex)
-    window.setTimeout(() => setCopied(''), 1400)
+    window.setTimeout(() => setCopied(''), 1600)
   }
 
   return (
@@ -724,10 +764,17 @@ function ColourSection() {
           <div className="swatch-grid">
             {COLOURS.filter((colour) => colour.group === group).map((colour) => {
               const darkChip = ['#1C1714', '#CF693D', '#CA4C16', '#0F602F'].includes(colour.hex)
+              const meta = SWATCH_NOTES[colour.hex]
+              const ratio = meta ? contrastRatio(colour.hex, meta.against).toFixed(1) : ''
               return (
-                <button key={colour.hex} type="button" className="swatch" onClick={() => onCopy(colour.hex, colour.rgb)}>
+                <button key={colour.hex} type="button" className="swatch" onClick={() => void onCopy(colour.hex)}>
                   <div className={`swatch-chip${darkChip ? ' dark' : ''}`} style={{ background: colour.hex }}>
-                    <span>{copied === colour.hex ? 'Copied' : colour.hex}</span>
+                    <span>{colour.hex}</span>
+                    {meta ? (
+                      <span className="swatch-pill">
+                        {meta.note} · {ratio}:1
+                      </span>
+                    ) : null}
                   </div>
                   <div className="swatch-body">
                     <strong>{colour.name}</strong>
@@ -771,6 +818,7 @@ function ColourSection() {
             ))}
           </tbody>
         </table>
+        <CopyToast message={copied ? `Copied ${copied}` : ''} />
 
         <div className="checker">
           <label>
@@ -807,6 +855,10 @@ function TypographySection() {
   const weights = role === 'heading' ? [700, 600, 500] : role === 'body' ? [500, 400] : [600]
   const family = role === 'body' || role === 'label' ? '"DM Sans", sans-serif' : '"Poppins", sans-serif'
   const poppinsTooSmall = role === 'heading' && size < 15
+  const specimenFamily = role === 'body' || role === 'label' ? 'DM Sans' : 'Poppins'
+  const specimenWeight = weight === 700 ? 'Bold' : weight === 600 ? 'SemiBold' : weight === 500 ? 'Medium' : 'Regular'
+  const specimenLeading = role === 'heading' ? '1.05' : '1.4'
+  const specimenKey = role === 'body' ? 'dmsans' : weight === 700 ? 'bold' : 'semibold'
 
   function changeRole(next: 'heading' | 'body' | 'label') {
     setRole(next)
@@ -885,8 +937,41 @@ function TypographySection() {
             onChange={(event) => setTracking(Number(event.target.value))}
           />
         </label>
+        <div className="specimen-pills" role="group" aria-label="Specimen face">
+          <button
+            type="button"
+            className="choice"
+            aria-pressed={specimenKey === 'bold'}
+            onClick={() => {
+              changeRole('heading')
+              setWeight(700)
+            }}
+          >
+            Bold
+          </button>
+          <button
+            type="button"
+            className="choice"
+            aria-pressed={specimenKey === 'semibold'}
+            onClick={() => {
+              changeRole('heading')
+              setWeight(600)
+            }}
+          >
+            SemiBold
+          </button>
+          <button
+            type="button"
+            className="choice"
+            aria-pressed={specimenKey === 'dmsans'}
+            onClick={() => changeRole('body')}
+          >
+            DM Sans
+          </button>
+        </div>
         <div
           className="specimen-preview"
+          tabIndex={0}
           style={{
             fontFamily: family,
             fontWeight: weight,
@@ -897,6 +982,9 @@ function TypographySection() {
           }}
         >
           {text || ' '}
+          <span className="spec-pill">
+            {specimenFamily} {specimenWeight} · tracking {tracking} · leading {specimenLeading}
+          </span>
         </div>
         <p className={`rule-flag${poppinsTooSmall ? ' bad' : ''}`}>
           {poppinsTooSmall
@@ -1129,80 +1217,109 @@ const APPLICATIONS = [
     src: '/assets/mockups/signboard.jpg',
     alt: 'Chocolate Ravex fascia on an Accra street building',
     caption: 'Osu signboard. Cream wordmark and terracotta stop on a chocolate fascia above the studio glass.',
+    title: 'Osu signboard',
+    medium: 'Chocolate fascia',
     wide: true,
   },
   {
     src: '/assets/mockups/entrance.jpg',
     alt: 'Fluted glass studio door with the Ravex wordmark',
     caption: 'Studio entrance. Chocolate wordmark and terracotta stop on fluted glass, set in poured concrete.',
+    title: 'Studio entrance',
+    medium: 'Fluted glass',
   },
   {
     src: '/assets/mockups/banner.jpg',
     alt: 'Chocolate canvas Ravex banner on a sandstone wall',
     caption: 'Architectural banner. Heavy chocolate canvas on brushed-steel brackets. Cream letters read upward.',
+    title: 'Architectural banner',
+    medium: 'Chocolate canvas',
   },
   {
     src: '/assets/mockups/posters.jpg',
     alt: 'Three Ravex wheatpaste posters on an ochre wall',
     caption: 'Street posters. Cream, chocolate, and terracotta wheatpaste on a weathered ochre wall in Accra light.',
+    title: 'Street posters',
+    medium: 'Wheatpaste',
     wide: true,
   },
   {
     src: '/assets/mockups/plaque.jpg',
     alt: 'Chocolate Ravex reception plaque on a plaster wall',
     caption: 'Reception plaque. Chocolate plate, cream wordmark, terracotta stop, brass pins on plaster.',
+    title: 'Reception plaque',
+    medium: 'Chocolate plate',
     wide: true,
   },
   {
     src: '/assets/mockups/plinth.jpg',
     alt: 'Cream cast-stone monolith with the Ravex wordmark',
     caption: 'Cast-stone monolith. Terracotta wordmark and chocolate stop on cream stone, copper plinth.',
+    title: 'Cast-stone monolith',
+    medium: 'Cream stone',
   },
   {
     src: '/assets/mockups/toolchest.jpg',
     alt: 'Chocolate rolling tool chest with the Ravex wordmark',
     caption: 'Workshop chest. Cream wordmark and terracotta stop on a chocolate rolling cabinet.',
+    title: 'Workshop chest',
+    medium: 'Chocolate cabinet',
   },
   {
     src: '/assets/mockups/keycap.jpg',
     alt: 'Cream R. keycap on a chocolate mechanical switch',
     caption: 'Tactile key. Cream R. keycap on a copper-chamfered chocolate switch, resting on sunlit travertine.',
+    title: 'Tactile key',
+    medium: 'Cream keycap',
   },
   {
     src: '/assets/mockups/core.jpg',
     alt: 'Chocolate core block with the Ravex wordmark',
     caption: 'Core block. Cream wordmark on a chocolate cube, travertine base with a copper inlay.',
+    title: 'Core block',
+    medium: 'Chocolate cube',
   },
   {
     src: '/assets/mockups/dial.jpg',
     alt: 'Chocolate and copper desk dial with the Ravex wordmark',
     caption: 'Desk dial. Cream wordmark on chocolate, copper knurl, held against open sky.',
+    title: 'Desk dial',
+    medium: 'Copper knurl',
   },
   {
     src: '/assets/mockups/token.jpg',
     alt: 'Chocolate hardware token with the Ravex wordmark',
     caption: 'Hardware token. Cream wordmark on a chocolate face with a copper edge.',
+    title: 'Hardware token',
+    medium: 'Chocolate face',
   },
   {
     src: '/assets/mockups/chip-wide.jpg',
     alt: 'Hands holding a Ravex R. silicon chip against the sky',
     caption: 'Silicon chip. R. mark on a cream die, held to the sky.',
+    title: 'Silicon chip',
+    medium: 'Cream die',
     wide: true,
   },
   {
     src: '/assets/mockups/chip-close.jpg',
     alt: 'Close view of a cream silicon die with the R. mark',
     caption: 'Silicon close. Chocolate R. and terracotta stop on a cream die with copper traces.',
+    title: 'Silicon close',
+    medium: 'Cream die',
   },
   {
     src: '/assets/mockups/tote.jpg',
     alt: 'Cream canvas tote with the Ravex wordmark',
     caption: 'Canvas tote. Terracotta wordmark and chocolate stop on cream cloth.',
+    title: 'Canvas tote',
+    medium: 'Cream cloth',
   },
 ] as const
 
 function InUseSection() {
   const [polo, setPolo] = useState<'cream' | 'solid'>('cream')
+  const [openIndex, setOpenIndex] = useState<number | null>(null)
 
   return (
     <section className="section" id="in-use">
@@ -1213,13 +1330,27 @@ function InUseSection() {
       />
 
       <div className="mock-gallery">
-        {APPLICATIONS.map((item) => (
+        {APPLICATIONS.map((item, index) => (
           <figure className={`mock${'wide' in item ? ' span-2' : ''}`} key={item.src}>
-            <img src={item.src} alt={item.alt} loading="lazy" />
+            <button className="mock-open" type="button" onClick={() => setOpenIndex(index)} aria-label={`Open ${item.title}`}>
+              <img src={item.src} alt={item.alt} loading="lazy" />
+              <span className="mock-pill">
+                <strong>{item.title}</strong>
+                <span>{item.medium}</span>
+              </span>
+            </button>
             <figcaption>{item.caption}</figcaption>
           </figure>
         ))}
       </div>
+      {openIndex !== null ? (
+        <GalleryLightbox
+          items={APPLICATIONS}
+          index={openIndex}
+          onClose={() => setOpenIndex(null)}
+          onIndex={setOpenIndex}
+        />
+      ) : null}
 
       <div className="block">
         <h3>Digital marks</h3>
@@ -1316,30 +1447,35 @@ const FRAME_ZONES = [
     num: '01',
     title: 'Logo zone',
     copy: 'The wordmark sits centered in the top safe margin, clear of the hook card.',
+    place: 'Centered in the top safe margin',
   },
   {
     id: 'hook',
     num: '02',
     title: 'Hook card',
     copy: 'The opening line sits in the upper third, above the head, so the face stays readable.',
+    place: 'Upper third, above the head',
   },
   {
     id: 'character',
     num: '03',
     title: 'Character',
     copy: 'Chest-up, anchored in the middle of the frame. Eyes meet the camera.',
+    place: 'Chest-up, eyes to camera',
   },
   {
     id: 'rail',
     num: '04',
     title: 'Callout and chat rail',
     copy: 'Badges and chat sit on the open side, below the chin. Later frames use this rail for the wait and the reply.',
+    place: 'Open side, below the chin',
   },
   {
     id: 'safe',
     num: '05',
     title: 'Subtitles and CTA',
     copy: 'Subtitles and the button stay clear of the bottom 18%, where app controls sit.',
+    place: 'Clear of the bottom 18%',
   },
 ] as const
 
@@ -1396,6 +1532,7 @@ function VideoSection() {
           The opening frame sets the five zones. Later frames reuse the same logo, character, rail, and bottom safe area.
         </p>
         <div className="stage-map">
+          <div className="stage-stack">
           <figure className={`stage-frame zone-${zone}`}>
             <img
               src="/assets/video/frame-01-opening.jpg"
@@ -1403,22 +1540,46 @@ function VideoSection() {
               width={576}
               height={1024}
             />
-            <span className="zone-mark mark-logo" aria-hidden="true">
-              01
-            </span>
-            <span className="zone-mark mark-hook" aria-hidden="true">
-              02
-            </span>
-            <span className="zone-mark mark-character" aria-hidden="true">
-              03
-            </span>
-            <span className="zone-mark mark-rail" aria-hidden="true">
-              04
-            </span>
+            {(
+              [
+                ['logo', 'Logo', 'mark-logo'],
+                ['hook', 'Hook', 'mark-hook'],
+                ['character', 'Character', 'mark-character'],
+                ['rail', 'Callout rail', 'mark-rail'],
+                ['safe', 'Subtitles', 'mark-safe'],
+              ] as const
+            ).map(([id, label, markClass]) => {
+              const item = FRAME_ZONES.find((zoneItem) => zoneItem.id === id)
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  className={`zone-mark ${markClass}${zone === id ? ' open' : ''}`}
+                  aria-pressed={zone === id}
+                  aria-label={label}
+                  onMouseEnter={() => setZone(id)}
+                  onFocus={() => setZone(id)}
+                  onClick={() => setZone(id)}
+                >
+                  <span>{item?.num}</span>
+                </button>
+              )
+            })}
             <span className="zone-safe" aria-hidden="true">
               <span>05 · Bottom 18%</span>
             </span>
+            <span className="zone-frame frame-logo" aria-hidden="true" />
+            <span className="zone-frame frame-hook" aria-hidden="true" />
+            <span className="zone-frame frame-character" aria-hidden="true" />
+            <span className="zone-frame frame-rail" aria-hidden="true" />
           </figure>
+          <p className="zone-readout">
+            {(() => {
+              const item = FRAME_ZONES.find((zoneItem) => zoneItem.id === zone)
+              return item ? `${item.title}. ${item.place}` : ''
+            })()}
+          </p>
+          </div>
           <ol className="zone-list">
             {FRAME_ZONES.map((item) => (
               <li key={item.id}>
