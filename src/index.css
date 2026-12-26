@@ -616,9 +616,6 @@ p {
   margin: 0 0 8px;
 }
 
-.dropzone {
-  cursor: pointer;
-}
 
 .clear-zone {
   fill: rgba(207, 105, 61, 0.14);
@@ -680,7 +677,7 @@ p {
 }
 
 .play-stage.drag {
-  outline: 2px solid var(--terracotta);
+  outline: 2px solid #0f602f;
   outline-offset: -10px;
 }
 
@@ -728,14 +725,137 @@ p {
 }
 
 .dropzone {
-  display: block;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
   position: relative;
-  border: 0;
-  border-radius: var(--r-sm);
-  background: var(--cream);
-  padding: 16px;
+  padding: 22px 18px 20px;
+  border: 1.5px dashed rgba(28, 23, 20, 0.28);
+  border-radius: 22px;
+  background: #f8f7f5;
+  text-align: center;
+  transition: border-color 220ms ease-out, background 220ms ease-out, transform 220ms ease-out, box-shadow 220ms ease-out;
+}
+
+.dropzone:hover,
+.dropzone:focus-within {
+  border-color: #cf693d;
+  background: rgba(207, 105, 61, 0.08);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(28, 23, 20, 0.06);
+}
+
+.dropzone.is-hot,
+.play-stage.drag {
+  border-color: #0f602f;
+}
+
+.dropzone.is-hot {
+  border-style: dashed;
+  background: rgba(15, 96, 47, 0.08);
+  transform: translateY(-2px) scale(1.01);
+  box-shadow: 0 14px 30px rgba(15, 96, 47, 0.1);
+}
+
+.dropzone.has-photo {
+  justify-items: stretch;
+  text-align: left;
+  padding: 14px;
+}
+
+.dropzone-badge {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 4px;
+  border-radius: 16px;
+  background: rgba(207, 105, 61, 0.12);
+  color: #cf693d;
+}
+
+.dropzone-badge svg,
+.dropzone-btn svg,
+.quiet-btn svg,
+.footer-top-btn svg,
+.download-pill svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
+.dropzone-title {
+  margin: 0;
   font-size: 15px;
-  cursor: pointer;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--chocolate);
+}
+
+.dropzone-hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.dropzone-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  margin-top: 6px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--green);
+  color: var(--offwhite);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.dropzone-btn.ghost {
+  background: transparent;
+  color: var(--chocolate);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+
+.dropzone-loaded {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 10px 12px;
+  align-items: center;
+}
+
+.dropzone-thumb {
+  width: 52px;
+  height: 52px;
+  object-fit: cover;
+  border-radius: 14px;
+  background: var(--white);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+
+.dropzone-copy {
+  min-width: 0;
+}
+
+.dropzone-copy .dropzone-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dropzone-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dropzone-actions .dropzone-btn {
+  margin-top: 0;
 }
 
 .dropzone input.sr-only {
@@ -944,6 +1064,10 @@ p {
 .choice,
 .surface-btn,
 .quiet-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
   border: 1px solid var(--hairline);
   border-radius: 999px;
   padding: 9px 16px;
@@ -1287,10 +1411,10 @@ p {
 .slide-seg-btn {
   position: relative;
   z-index: 1;
-  min-width: 84px;
+  min-width: 0;
   border: 0;
   background: transparent;
-  padding: 10px 20px;
+  padding: 10px 18px;
   border-radius: 9999px;
   font-size: 15px;
   font-weight: 500;
@@ -2236,8 +2360,8 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .download-pill svg {
-  width: 14px;
-  height: 14px;
+  width: 15px;
+  height: 15px;
 }
 
 .download-tile:hover .download-preview,
@@ -2315,6 +2439,10 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .footer-top-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
   min-height: 40px;
   padding: 0 16px;
   border: 1px solid rgba(245, 240, 232, 0.22);
@@ -2897,9 +3025,15 @@ body.lightbox-open .section-dock {
 
   .kit-btn:hover,
   .cta.green:hover,
-  .download-pill:hover {
+  .download-pill:hover,
+  .dropzone-btn:hover {
     background: var(--green-deep);
     border-color: var(--green-deep);
+  }
+
+  .dropzone-btn.ghost:hover {
+    background: rgba(28, 23, 20, 0.05);
+    border-color: transparent;
   }
 
   .decision-pin:hover .pin-pill {

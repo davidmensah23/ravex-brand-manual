@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type DragEvent } from 'react'
 import {
   CHECKS,
   COLOURS,
@@ -18,6 +18,7 @@ import {
   SlideSegmented,
   WordmarkPins,
 } from './editorial'
+import { BackToTopIcon, CopyIcon, DownloadIcon, PhotoDropIcon, RemoveIcon, ReplaceIcon } from './icons'
 import { AnimatedWordmark, ConstructionMark, WordmarkMark } from './marks'
 import { EASE, gsap, prefersReducedMotion, scrollToId } from './motion'
 import { useEditorialMotion } from './useEditorialMotion'
@@ -429,8 +430,10 @@ function WordmarkSection() {
   const [mark, setMark] = useState<'wordmark' | 'icon'>('wordmark')
   const [size, setSize] = useState(72)
   const [photo, setPhoto] = useState<string | null>(null)
+  const [photoName, setPhotoName] = useState('')
   const [photoTone, setPhotoTone] = useState<'light' | 'dark'>('light')
   const [dragOver, setDragOver] = useState(false)
+  const [dropHot, setDropHot] = useState(false)
   const [playKey, setPlayKey] = useState(1)
   const [copied, setCopied] = useState('')
   const fileRef = useRef<HTMLInputElement>(null)
@@ -450,6 +453,26 @@ function WordmarkSection() {
     }
   }, [photo])
 
+  function clearPhoto() {
+    setPhoto((current) => {
+      if (current) URL.revokeObjectURL(current)
+      return null
+    })
+    setPhotoName('')
+    if (fileRef.current) fileRef.current.value = ''
+  }
+
+  function openPicker() {
+    fileRef.current?.click()
+  }
+
+  function onDropFiles(event: DragEvent<HTMLElement>) {
+    event.preventDefault()
+    setDragOver(false)
+    setDropHot(false)
+    void applyFile(event.dataTransfer.files[0])
+  }
+
   async function applyFile(file: File | undefined) {
     if (!file || !file.type.startsWith('image/')) return
     const url = URL.createObjectURL(file)
@@ -458,7 +481,9 @@ function WordmarkSection() {
       if (current) URL.revokeObjectURL(current)
       return url
     })
+    setPhotoName(file.name)
     setPhotoTone(tone)
+    if (fileRef.current) fileRef.current.value = ''
   }
 
   async function onCopy() {
@@ -491,12 +516,10 @@ function WordmarkSection() {
               event.preventDefault()
               setDragOver(true)
             }}
-            onDragLeave={() => setDragOver(false)}
-            onDrop={(event) => {
-              event.preventDefault()
-              setDragOver(false)
-              void applyFile(event.dataTransfer.files[0])
+            onDragLeave={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget as Node)) setDragOver(false)
             }}
+            onDrop={onDropFiles}
           >
             <div className="play-mark">
               <img
@@ -541,40 +564,64 @@ function WordmarkSection() {
                   style={{ background: item.hex }}
                   onClick={() => {
                     setSurfaceId(item.id)
-                    setPhoto((current) => {
-                      if (current) URL.revokeObjectURL(current)
-                      return null
-                    })
+                    clearPhoto()
                   }}
                 />
               ))}
             </div>
             <p className="file-name">{usingPhoto ? `${fileName} · chosen for this photograph` : `${active.label} · ${fileName}`}</p>
             <p className="note">{usingPhoto ? 'The file follows the average tone of the photograph. On a busy image, set the mark on a solid cream, terracotta or chocolate panel.' : active.note}</p>
-            <label className="dropzone">
-              Drop a background image, or choose a file
+            <div
+              className={`dropzone${dropHot ? ' is-hot' : ''}${photo ? ' has-photo' : ''}`}
+              onDragOver={(event) => {
+                event.preventDefault()
+                setDropHot(true)
+              }}
+              onDragLeave={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget as Node)) setDropHot(false)
+              }}
+              onDrop={onDropFiles}
+            >
+              {photo ? (
+                <div className="dropzone-loaded">
+                  <img className="dropzone-thumb" src={photo} alt="" />
+                  <div className="dropzone-copy">
+                    <p className="dropzone-title">{photoName || 'Background photo'}</p>
+                    <p className="dropzone-hint">Loaded for this playground</p>
+                  </div>
+                  <div className="dropzone-actions">
+                    <button className="dropzone-btn" type="button" onClick={openPicker}>
+                      <ReplaceIcon />
+                      Replace
+                    </button>
+                    <button className="dropzone-btn ghost" type="button" onClick={clearPhoto}>
+                      <RemoveIcon />
+                      Remove
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <span className="dropzone-badge">
+                    <PhotoDropIcon />
+                  </span>
+                  <p className="dropzone-title">Drop a background photo</p>
+                  <p className="dropzone-hint">PNG, JPG, WebP</p>
+                  <button className="dropzone-btn" type="button" onClick={openPicker}>
+                    Choose file
+                  </button>
+                </>
+              )}
               <input
                 ref={fileRef}
                 className="sr-only"
                 type="file"
-                accept="image/*"
+                accept="image/png,image/jpeg,image/webp,image/*"
+                tabIndex={-1}
+                aria-hidden="true"
                 onChange={(event) => void applyFile(event.target.files?.[0])}
               />
-            </label>
-            {photo ? (
-              <button
-                className="quiet-btn"
-                type="button"
-                onClick={() =>
-                  setPhoto((current) => {
-                    if (current) URL.revokeObjectURL(current)
-                    return null
-                  })
-                }
-              >
-                Remove image
-              </button>
-            ) : null}
+            </div>
             <label className="size-control">
               Size {size} px
               <input type="range" min={16} max={140} value={size} onChange={(event) => setSize(Number(event.target.value))} />
@@ -584,12 +631,15 @@ function WordmarkSection() {
             </p>
             <div className="toolbar">
               <button className="quiet-btn" type="button" onClick={() => void onCopy()}>
+                <CopyIcon />
                 Copy SVG
               </button>
               <a className="quiet-btn" href={svgPath} download={fileName}>
+                <DownloadIcon />
                 Download SVG
               </a>
               <a className="quiet-btn" href={pngPath} download>
+                <DownloadIcon />
                 Download PNG
               </a>
               {copied ? <span className="note">{copied}</span> : null}
@@ -1624,9 +1674,7 @@ function DownloadPill({
         onDone(filename)
       }}
     >
-      <svg viewBox="0 0 16 16" aria-hidden="true">
-        <path d="M8 2.2v8.1M4.6 7.4 8 10.8l3.4-3.4M3 13.2h10" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
+      <DownloadIcon />
       Download
     </button>
   )
@@ -1690,7 +1738,8 @@ function SiteFooter() {
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })}
           >
-            Back to top ↑
+            <BackToTopIcon />
+            Back to top
           </button>
         </div>
       </div>
