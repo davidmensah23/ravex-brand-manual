@@ -1364,10 +1364,19 @@ p {
 
 .studio-grid {
   display: grid;
-  grid-template-columns: minmax(240px, 1.5fr) auto auto;
+  grid-template-columns: minmax(240px, 1fr) max-content 17.25rem;
   gap: 16px 20px;
   align-items: end;
   margin-top: 18px;
+}
+
+.studio-weight {
+  width: 17.25rem;
+  justify-items: start;
+}
+
+.studio-weight .slide-seg {
+  justify-self: start;
 }
 
 .studio-text,
@@ -1523,7 +1532,7 @@ input[type="range"]::-moz-range-thumb {
 
 .specimen-preview {
   position: relative;
-  min-height: 140px;
+  min-height: 11.5rem;
   margin-top: 22px;
   padding-top: 52px;
   border-top: 1px solid var(--hairline);
@@ -2607,6 +2616,10 @@ input[type="range"]::-moz-range-thumb {
   .digital-row,
   .download-grid {
     grid-template-columns: 1fr;
+  }
+
+  .studio-weight {
+    width: 100%;
   }
 
   .download-grid {

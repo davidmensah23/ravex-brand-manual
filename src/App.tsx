@@ -907,7 +907,7 @@ function TypographySection() {
             <span>Role</span>
             <SlideSegmented label="Type role" value={role} options={roleOptions} onChange={changeRole} />
           </div>
-          <div className="control-group">
+          <div className="control-group studio-weight">
             <span>Weight</span>
             <SlideSegmented label="Weight" value={weight} options={weightOptions} onChange={setWeight} />
           </div>
