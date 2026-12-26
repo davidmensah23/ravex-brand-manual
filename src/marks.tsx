@@ -67,26 +67,6 @@ export function AnimatedWordmark({
   )
 }
 
-export function IconMark({
-  letter,
-  dot,
-  className,
-}: {
-  letter: string
-  dot: string
-  className?: string
-}) {
-  return (
-    <svg className={className} viewBox="0 0 72 65.71" role="img" aria-label="R. icon">
-      <path
-        d="M33.89,65.71H49.14L33.42,39.07q7.44-2,11.2-7.2a19.59,19.59,0,0,0,3.77-11.72A19.8,19.8,0,0,0,45.7,9.93a18.72,18.72,0,0,0-8.05-7.25A28.74,28.74,0,0,0,24.66,0H0V65.71H13.18V40.79h6.6ZM13.18,10.92h11q5.37,0,8,2.49a9.21,9.21,0,0,1,2.64,7,9.64,9.64,0,0,1-2.64,7.2q-2.62,2.6-8,2.59h-11Z"
-        fill={letter}
-      />
-      <circle cx="62.24" cy="55.94" r="9.76" fill={dot} />
-    </svg>
-  )
-}
-
 function WordmarkPaths({ letter, dot, outline = false }: { letter: string; dot: string; outline?: boolean }) {
   const stroke = outline ? letter : 'none'
   const fill = outline ? 'none' : letter

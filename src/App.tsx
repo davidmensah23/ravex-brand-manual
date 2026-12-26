@@ -17,7 +17,7 @@ import {
   SectionDock,
   WordmarkPins,
 } from './editorial'
-import { AnimatedWordmark, ConstructionMark, IconMark, WordmarkMark } from './marks'
+import { AnimatedWordmark, ConstructionMark, WordmarkMark } from './marks'
 import { scrollToId } from './motion'
 import { useEditorialMotion } from './useEditorialMotion'
 
@@ -307,44 +307,6 @@ function Evolution() {
           before={<img src="/assets/before/before-wordmark-caps.png" alt="Previous Ravex wordmark in capitals" />}
           after={<WordmarkMark letter="#CF693D" dot="#1C1714" />}
         />
-        <div className="evo-grid">
-          <figure>
-            <div className="before-frame">
-              <img src="/assets/before/before-wordmark-caps.png" alt="Previous Ravex wordmark in capitals" />
-            </div>
-            <figcaption className="caption-under">Before. Capitals, no full stop.</figcaption>
-          </figure>
-          <figure>
-            <div className="after-frame">
-              <WordmarkMark letter="#CF693D" dot="#1C1714" />
-            </div>
-            <figcaption className="caption-under">After. Lowercase ravex. with the chocolate full stop.</figcaption>
-          </figure>
-          <figure>
-            <div className="before-frame cream-ground">
-              <img src="/assets/before/before-r-cream.png" alt="Previous R. icon on cream" />
-            </div>
-            <figcaption className="caption-under">Before. R. icon on cream.</figcaption>
-          </figure>
-          <figure>
-            <div className="after-frame">
-              <IconMark letter="#CF693D" dot="#1C1714" className="icon-preview" />
-            </div>
-            <figcaption className="caption-under">After. Updated R. icon, terracotta letter and chocolate stop.</figcaption>
-          </figure>
-          <figure>
-            <div className="before-frame terra-ground">
-              <img src="/assets/before/before-r-terracotta.png" alt="Previous R. icon on terracotta" />
-            </div>
-            <figcaption className="caption-under">Before. R. icon on terracotta.</figcaption>
-          </figure>
-          <figure>
-            <div className="stage" style={{ background: '#CF693D', minHeight: 180 }}>
-              <IconMark letter="#FFFFFF" dot="#1C1714" />
-            </div>
-            <figcaption className="caption-under">After. R. icon on terracotta: white letter, chocolate stop.</figcaption>
-          </figure>
-        </div>
       </div>
 
       <div className="block">

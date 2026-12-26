@@ -43,7 +43,6 @@ export function useEditorialMotion() {
         ['.icon-grid', '.icon-cell'],
         ['.frame-strip', '.frame-card'],
         ['.misuse-grid', 'figure'],
-        ['.evo-grid', 'figure'],
         ['.download-grid', '.download-card'],
       ]
 

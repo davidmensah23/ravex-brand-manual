@@ -476,65 +476,6 @@ p {
   padding: 0;
 }
 
-.after-frame .icon-preview,
-.stage svg[aria-label="R. icon"] {
-  width: 72px;
-  height: auto;
-}
-
-.before-frame,
-.after-frame {
-  min-height: 200px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 28px;
-  border-radius: var(--r-md);
-  overflow: hidden;
-}
-
-.before-frame {
-  background: #1d1815;
-}
-
-.before-frame.cream-ground {
-  background: #e6dccf;
-  box-shadow: inset 0 0 0 1px rgba(28, 23, 20, 0.18);
-}
-
-.before-frame.terra-ground {
-  background: #c26f47;
-}
-
-.before-frame img {
-  width: auto;
-  height: auto;
-  max-width: min(280px, 100%);
-  max-height: 132px;
-  object-fit: contain;
-}
-
-.before-frame:not(.cream-ground):not(.terra-ground) img {
-  max-height: 108px;
-}
-
-.after-frame {
-  background: var(--offwhite);
-}
-
-.after-frame svg,
-.after-frame img {
-  width: min(280px, 100%);
-  height: auto;
-}
-
-.evo-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 18px;
-  margin-top: 24px;
-}
-
 .caps-compare {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -965,26 +906,6 @@ p {
   border-color: var(--chocolate);
 }
 
-.stage {
-  min-height: 280px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 48px 32px;
-  border-radius: var(--r-md);
-  transition: background 280ms ease-out;
-}
-
-.stage img,
-.stage svg {
-  width: min(420px, 78%);
-  height: auto;
-}
-
-.stage.clearspace {
-  padding: 0;
-}
-
 .clear-box {
   position: relative;
   display: inline-flex;
@@ -1086,8 +1007,7 @@ p {
   line-height: 1;
 }
 
-.misuse figcaption,
-.caption-under {
+.misuse figcaption {
   margin-top: 10px;
   font-size: 15px;
   letter-spacing: -0.02em;
@@ -2200,7 +2120,6 @@ input[type="range"]::-moz-range-thumb {
   }
 
   .trio,
-  .evo-grid,
   .caps-compare,
   .callouts,
   .swatch-grid,
@@ -2253,11 +2172,6 @@ input[type="range"]::-moz-range-thumb {
 
   .playground {
     padding: 10px;
-  }
-
-  .stage {
-    min-height: 200px;
-    padding: 28px 16px;
   }
 
   .layout-card {
