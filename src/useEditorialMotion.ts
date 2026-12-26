@@ -43,7 +43,7 @@ export function useEditorialMotion() {
         ['.icon-grid', '.icon-cell'],
         ['.frame-strip', '.frame-card'],
         ['.misuse-grid', 'figure'],
-        ['.download-grid', '.download-card'],
+        ['.download-grid', '.download-tile'],
       ]
 
       groups.forEach(([parentSel, childSel]) => {

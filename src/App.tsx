@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import {
   CHECKS,
   COLOURS,
@@ -82,6 +82,7 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [onCover, setOnCover] = useState(true)
+  const [footerInView, setFooterInView] = useState(false)
   useEditorialMotion()
   const activeIndex = Math.max(
     0,
@@ -98,6 +99,21 @@ export default function App() {
       const cover = document.querySelector('.cover')
       if (!cover) return
       setOnCover(cover.getBoundingClientRect().bottom > 88)
+    }
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => {
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
+  }, [])
+
+  useEffect(() => {
+    const update = () => {
+      const footer = document.querySelector('.footer')
+      if (!footer) return
+      setFooterInView(footer.getBoundingClientRect().top < window.innerHeight - 48)
     }
     update()
     window.addEventListener('scroll', update, { passive: true })
@@ -222,16 +238,12 @@ export default function App() {
         <VideoSection />
         <ChecklistSection />
 
-        <footer className="footer">
-          <span>Ravex Consult · Accra, Ghana</span>
-          <span>WWW.RAVEXCONSULT.ORG</span>
-          <span>Designed by David Martey Mensah</span>
-        </footer>
+        <SiteFooter />
       </main>
 
-      <SectionDock active={active} hidden={onCover || menuOpen} />
+      <SectionDock active={active} hidden={onCover || menuOpen || footerInView} />
 
-      {onCover || menuOpen ? null : (
+      {onCover || menuOpen || footerInView ? null : (
       <nav className="pager pager-mobile" aria-label="Section pagination">
         <button type="button" className="pager-btn" onClick={() => goTo(activeIndex - 1)} disabled={activeIndex === 0} aria-label="Previous section">
           ←
@@ -1588,58 +1600,143 @@ function VideoSection() {
   )
 }
 
+function startDownload(href: string, filename: string) {
+  const link = document.createElement('a')
+  link.href = href
+  link.download = filename
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+}
+
+function DownloadPill({
+  href,
+  filename,
+  onDone,
+}: {
+  href: string
+  filename: string
+  onDone: (filename: string) => void
+}) {
+  return (
+    <button
+      className="download-pill"
+      type="button"
+      onClick={() => {
+        startDownload(href, filename)
+        onDone(filename)
+      }}
+    >
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M8 2.2v8.1M4.6 7.4 8 10.8l3.4-3.4M3 13.2h10" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      Download
+    </button>
+  )
+}
+
+function SiteFooter() {
+  const rootRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    const root = rootRef.current
+    const mark = root?.querySelector<HTMLElement>('.footer-mark')
+    if (!root || !mark) return
+    if (prefersReducedMotion()) {
+      gsap.set(mark, { autoAlpha: 1, y: 0 })
+      return
+    }
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        mark,
+        { y: 56, autoAlpha: 0 },
+        {
+          y: 0,
+          autoAlpha: 1,
+          duration: 1.05,
+          ease: EASE,
+          scrollTrigger: { trigger: root, start: 'top 78%', once: true },
+        },
+      )
+      gsap.to(mark, {
+        y: -28,
+        ease: 'none',
+        scrollTrigger: { trigger: root, start: 'top bottom', end: 'bottom top', scrub: 0.6 },
+      })
+    }, root)
+    return () => ctx.revert()
+  }, [])
+
+  return (
+    <footer className="footer" ref={rootRef}>
+      <div className="footer-top">
+        <div className="footer-colophon">
+          <p>Ravex Consult</p>
+          <p>Brand Identity Manual</p>
+          <p>Edition 04 · Accra, Ghana</p>
+          <a href="https://www.ravexconsult.org">www.ravexconsult.org</a>
+        </div>
+        <nav className="footer-index" aria-label="Footer section index">
+          {SECTIONS.map((section) => (
+            <a key={section.id} href={`#${section.id}`}>
+              <span>{section.num}</span>
+              {section.title}
+            </a>
+          ))}
+        </nav>
+        <div className="footer-actions">
+          <a className="kit-btn" href="/assets/kit/ravex-brand-kit.zip" download="ravex-brand-kit.zip">
+            Download brand kit
+          </a>
+          <button
+            className="footer-top-btn"
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })}
+          >
+            Back to top ↑
+          </button>
+        </div>
+      </div>
+      <div className="footer-mark-wrap">
+        <WordmarkMark className="footer-mark" letter="#F8F7F5" dot="#CF693D" />
+      </div>
+    </footer>
+  )
+}
+
 function ChecklistSection() {
   const [checked, setChecked] = useState<boolean[]>(() => CHECKS.map(() => false))
+  const [format, setFormat] = useState<'svg' | 'png'>('svg')
+  const [toast, setToast] = useState('')
   const done = checked.filter(Boolean).length
 
-  const downloadGroups = useMemo(
-    () => [
-      {
-        title: 'Manual',
-        items: [
-          { label: 'Brand kit', href: '/assets/kit/ravex-brand-kit.zip' },
-          { label: 'Edition 04 PDF', href: '/assets/manual/ravex-brand-manual-edition-04.pdf' },
-        ],
-      },
-      {
-        title: 'Wordmark',
-        items: [
-          { label: 'On light, SVG', href: '/assets/logos/svg/on-light-bg-logo.svg', preview: '/assets/logos/svg/on-light-bg-logo.svg', ground: '#F5F0E8' },
-          { label: 'On terracotta, SVG', href: '/assets/logos/svg/on-teal-logo.svg', preview: '/assets/logos/svg/on-teal-logo.svg', ground: '#CF693D' },
-          { label: 'On chocolate, SVG', href: '/assets/logos/svg/on-charcoal-logo.svg', preview: '/assets/logos/svg/on-charcoal-logo.svg', ground: '#1C1714' },
-          { label: 'On black, SVG', href: '/assets/logos/svg/on-black-logo.svg', preview: '/assets/logos/svg/on-black-logo.svg', ground: '#000000' },
-          { label: 'On white, SVG', href: '/assets/logos/svg/on-white-logo.svg', preview: '/assets/logos/svg/on-white-logo.svg', ground: '#FFFFFF' },
-          { label: 'On light, PNG', href: '/assets/logos/png/on-light-bg-logo.png', preview: '/assets/logos/png/on-light-bg-logo.png', ground: '#F5F0E8' },
-          { label: 'On terracotta, PNG', href: '/assets/logos/png/on-teal-logo.png', preview: '/assets/logos/png/on-teal-logo.png', ground: '#CF693D' },
-          { label: 'On chocolate, PNG', href: '/assets/logos/png/on-charcoal-logo.png', preview: '/assets/logos/png/on-charcoal-logo.png', ground: '#1C1714' },
-          { label: 'On black, PNG', href: '/assets/logos/png/on-black-logo.png', preview: '/assets/logos/png/on-black-logo.png', ground: '#000000' },
-          { label: 'On white, PNG', href: '/assets/logos/png/on-white-logo.png', preview: '/assets/logos/png/on-white-logo.png', ground: '#FFFFFF' },
-        ],
-      },
-      {
-        title: 'Icon',
-        items: [
-          { label: 'On light', href: '/assets/icons/svg/icon-on-light-bg.svg', preview: '/assets/icons/svg/icon-on-light-bg.svg', ground: '#F5F0E8' },
-          { label: 'On terracotta', href: '/assets/icons/svg/icon-on-teal.svg', preview: '/assets/icons/svg/icon-on-teal.svg', ground: '#CF693D' },
-          { label: 'On chocolate', href: '/assets/icons/svg/icon-on-charcoal.svg', preview: '/assets/icons/svg/icon-on-charcoal.svg', ground: '#1C1714' },
-          { label: 'On black', href: '/assets/icons/svg/icon-on-black.svg', preview: '/assets/icons/svg/icon-on-black.svg', ground: '#000000' },
-          { label: 'On white', href: '/assets/icons/svg/icon-on-white.svg', preview: '/assets/icons/svg/icon-on-white.svg', ground: '#FFFFFF' },
-        ],
-      },
-      {
-        title: 'Colour',
-        items: [
-          { label: 'Cream', href: '/assets/colours/primary-cream.png', ground: '#F5F0E8' },
-          { label: 'Chocolate', href: '/assets/colours/primary-chocolate.png', ground: '#1C1714' },
-          { label: 'Terracotta', href: '/assets/colours/primary-terracotta.png', ground: '#CF693D' },
-          { label: 'Off-white', href: '/assets/colours/secondary-offwhite.png', ground: '#F8F7F5' },
-          { label: 'Burnt orange', href: '/assets/colours/secondary-burnt-orange.png', ground: '#CA4C16' },
-          { label: 'Dark green', href: '/assets/colours/secondary-dark-green.png', ground: '#0F602F' },
-        ],
-      },
-    ],
-    [],
-  )
+  function confirmDownload(filename: string) {
+    setToast(`Downloaded ${filename}`)
+    window.setTimeout(() => setToast(''), 1800)
+  }
+
+  const wordmarkItems = SURFACES.filter((item) => item.id !== 'offwhite').map((item) => ({
+    label: item.label,
+    ground: item.hex,
+    preview: format === 'svg' ? item.wordmarkSvg : item.wordmarkPng,
+    href: format === 'svg' ? item.wordmarkSvg : item.wordmarkPng,
+    filename: `ravex-wordmark-${item.id}.${format}`,
+  }))
+  const iconItems = SURFACES.filter((item) => item.id !== 'offwhite').map((item) => ({
+    label: item.label,
+    ground: item.hex,
+    preview: format === 'svg' ? item.iconSvg : item.iconPng,
+    href: format === 'svg' ? item.iconSvg : item.iconPng,
+    filename: `ravex-icon-${item.id}.${format}`,
+  }))
+  const colourItems = [
+    { label: 'Cream', href: '/assets/colours/primary-cream.png', ground: '#F5F0E8', filename: 'ravex-cream.png' },
+    { label: 'Chocolate', href: '/assets/colours/primary-chocolate.png', ground: '#1C1714', filename: 'ravex-chocolate.png' },
+    { label: 'Terracotta', href: '/assets/colours/primary-terracotta.png', ground: '#CF693D', filename: 'ravex-terracotta.png' },
+    { label: 'Off-white', href: '/assets/colours/secondary-offwhite.png', ground: '#F8F7F5', filename: 'ravex-offwhite.png' },
+    { label: 'Burnt orange', href: '/assets/colours/secondary-burnt-orange.png', ground: '#CA4C16', filename: 'ravex-burnt-orange.png' },
+    { label: 'Dark green', href: '/assets/colours/secondary-dark-green.png', ground: '#0F602F', filename: 'ravex-dark-green.png' },
+  ]
 
   return (
     <section className="section" id="checklist">
@@ -1675,29 +1772,102 @@ function ChecklistSection() {
       </div>
 
       <div className="block" id="downloads">
-        <h3>Downloads</h3>
-        <p className="note">Master files from the brand kit, the colour swatches, and the Edition 04 PDF.</p>
-        {downloadGroups.map((group) => (
-          <div className="download-group" key={group.title}>
-            <h3>{group.title}</h3>
-            <div className="download-grid">
-              {group.items.map((item) => (
-                <a className="download-card" key={item.href} href={item.href} download>
-                  {'preview' in item ? (
-                    <span className="download-preview" style={{ background: item.ground }}>
-                      <img src={item.preview} alt="" />
-                    </span>
-                  ) : 'ground' in item ? (
-                    <span className="download-preview colour" style={{ background: item.ground }} />
-                  ) : (
-                    <span className="download-preview file">{group.title}</span>
-                  )}
-                  <span>{item.label}</span>
-                </a>
-              ))}
-            </div>
+        <div className="download-head">
+          <div>
+            <h3>Downloads</h3>
+            <p className="note">Master files from the brand kit, the colour swatches, and the Edition 04 PDF. Choose a file, then use its download pill.</p>
           </div>
-        ))}
+          <a
+            className="kit-btn"
+            href="/assets/kit/ravex-brand-kit.zip"
+            download="ravex-brand-kit.zip"
+            onClick={() => confirmDownload('ravex-brand-kit.zip')}
+          >
+            Download brand kit
+          </a>
+        </div>
+
+        <div className="artifact-grid">
+          <article className="artifact-card">
+            <p className="meta-label">Brand kit</p>
+            <h3>Complete master pack</h3>
+            <p className="note">ZIP · 8.0 MB · logos, icons, colour chips, and the working kit.</p>
+            <DownloadPill href="/assets/kit/ravex-brand-kit.zip" filename="ravex-brand-kit.zip" onDone={confirmDownload} />
+          </article>
+          <article className="artifact-card">
+            <p className="meta-label">Edition 04 PDF</p>
+            <h3>Printed manual</h3>
+            <p className="note">PDF · 7.0 MB · the October 2026 brand manual for sharing and print.</p>
+            <DownloadPill href="/assets/manual/ravex-brand-manual-edition-04.pdf" filename="ravex-brand-manual-edition-04.pdf" onDone={confirmDownload} />
+          </article>
+        </div>
+
+        <div className="download-group">
+          <div className="download-group-head">
+            <h3>Wordmark</h3>
+            <SlideSegmented
+              label="Wordmark file format"
+              value={format}
+              options={[
+                { value: 'svg', label: 'SVG' },
+                { value: 'png', label: 'PNG' },
+              ]}
+              onChange={setFormat}
+            />
+          </div>
+          <div className="download-grid">
+            {wordmarkItems.map((item) => (
+              <article className="download-tile" key={item.filename} tabIndex={0}>
+                <span className="download-preview" style={{ background: item.ground }}>
+                  <img src={item.preview} alt="" />
+                  <DownloadPill href={item.href} filename={item.filename} onDone={confirmDownload} />
+                </span>
+                <span>{item.label}</span>
+              </article>
+            ))}
+          </div>
+        </div>
+
+        <div className="download-group">
+          <div className="download-group-head">
+            <h3>Icon</h3>
+            <SlideSegmented
+              label="Icon file format"
+              value={format}
+              options={[
+                { value: 'svg', label: 'SVG' },
+                { value: 'png', label: 'PNG' },
+              ]}
+              onChange={setFormat}
+            />
+          </div>
+          <div className="download-grid">
+            {iconItems.map((item) => (
+              <article className="download-tile" key={item.filename} tabIndex={0}>
+                <span className="download-preview" style={{ background: item.ground }}>
+                  <img src={item.preview} alt="" />
+                  <DownloadPill href={item.href} filename={item.filename} onDone={confirmDownload} />
+                </span>
+                <span>{item.label}</span>
+              </article>
+            ))}
+          </div>
+        </div>
+
+        <div className="download-group">
+          <h3>Colour</h3>
+          <div className="download-grid">
+            {colourItems.map((item) => (
+              <article className="download-tile" key={item.filename} tabIndex={0}>
+                <span className="download-preview colour" style={{ background: item.ground }}>
+                  <DownloadPill href={item.href} filename={item.filename} onDone={confirmDownload} />
+                </span>
+                <span>{item.label}</span>
+              </article>
+            ))}
+          </div>
+        </div>
+        <CopyToast message={toast} />
       </div>
     </section>
   )
