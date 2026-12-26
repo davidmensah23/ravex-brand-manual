@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import {
   CHECKS,
   COLOURS,
@@ -15,10 +15,11 @@ import {
   EraCompare,
   GalleryLightbox,
   SectionDock,
+  SlideSegmented,
   WordmarkPins,
 } from './editorial'
 import { AnimatedWordmark, ConstructionMark, WordmarkMark } from './marks'
-import { scrollToId } from './motion'
+import { EASE, gsap, prefersReducedMotion, scrollToId } from './motion'
 import { useEditorialMotion } from './useEditorialMotion'
 
 const LEADING = [
@@ -309,7 +310,7 @@ function Evolution() {
         />
       </div>
 
-      <div className="block">
+      <div className="block block-follow">
         <div className="block-head">
           <h3>From RAVEX. to ravex.</h3>
           <p className="note">
@@ -691,10 +692,6 @@ const SWATCH_NOTES: Record<string, { note: string; against: string }> = {
 
 function ColourSection() {
   const [copied, setCopied] = useState('')
-  const [fg, setFg] = useState('#1C1714')
-  const [bg, setBg] = useState('#F5F0E8')
-  const live = contrastRatio(fg, bg)
-  const liveLabel = live >= 4.5 ? 'AA text' : live >= 3 ? 'Large text only' : 'Fails AA'
 
   async function onCopy(hex: string) {
     await copyText(hex)
@@ -771,25 +768,6 @@ function ColourSection() {
           </tbody>
         </table>
         <CopyToast message={copied ? `Copied ${copied}` : ''} />
-
-        <div className="checker">
-          <label>
-            Foreground
-            <input type="color" value={fg} onChange={(event) => setFg(event.target.value.toUpperCase())} />
-          </label>
-          <label>
-            Background
-            <input type="color" value={bg} onChange={(event) => setBg(event.target.value.toUpperCase())} />
-          </label>
-        </div>
-        <div className="panel" style={{ marginTop: 16, background: bg, color: fg }}>
-          <p className="poppins" style={{ fontSize: 28 }}>
-            Aa ravex.
-          </p>
-          <p style={{ marginTop: 8 }}>
-            Live ratio {live.toFixed(1)}:1. {liveLabel}.
-          </p>
-        </div>
       </div>
     </section>
   )
@@ -806,11 +784,27 @@ function TypographySection() {
   const trackingRange = role === 'heading' ? { min: -70, max: -50 } : role === 'body' ? { min: -30, max: -20 } : { min: 100, max: 140 }
   const weights = role === 'heading' ? [700, 600, 500] : role === 'body' ? [500, 400] : [600]
   const family = role === 'body' || role === 'label' ? '"DM Sans", sans-serif' : '"Poppins", sans-serif'
-  const poppinsTooSmall = role === 'heading' && size < 15
   const specimenFamily = role === 'body' || role === 'label' ? 'DM Sans' : 'Poppins'
   const specimenWeight = weight === 700 ? 'Bold' : weight === 600 ? 'SemiBold' : weight === 500 ? 'Medium' : 'Regular'
   const specimenLeading = role === 'heading' ? '1.05' : '1.4'
-  const specimenKey = role === 'body' ? 'dmsans' : weight === 700 ? 'bold' : 'semibold'
+  const previewRef = useRef<HTMLDivElement>(null)
+  const pillRef = useRef<HTMLSpanElement>(null)
+  const previousRole = useRef(role)
+  const defaultSize = role === 'heading' ? 48 : role === 'body' ? 18 : 15
+  const defaultTracking = role === 'heading' ? -50 : role === 'body' ? -25 : 120
+  const roleOptions = [
+    { value: 'heading', label: 'Heading' },
+    { value: 'body', label: 'Body' },
+    { value: 'label', label: 'Label' },
+  ] as const
+  const weightOptions = weights.map((item) => ({
+    value: item,
+    label: item === 700 ? 'Bold' : item === 600 ? 'SemiBold' : item === 500 ? 'Medium' : 'Regular',
+  }))
+  const ruleOk = !(role === 'heading' && size < 15)
+  const ruleCopy = ruleOk
+    ? 'Within the Ravex type rules for this role.'
+    : 'Poppins is below 15 px. Raise the size. The brand does not set Poppins smaller than that.'
 
   function changeRole(next: 'heading' | 'body' | 'label') {
     setRole(next)
@@ -818,6 +812,20 @@ function TypographySection() {
     setWeight(next === 'heading' ? 600 : next === 'body' ? 500 : 600)
     setSize(next === 'heading' ? 48 : next === 'body' ? 18 : 15)
   }
+
+  useEffect(() => {
+    if (previousRole.current === role) return
+    previousRole.current = role
+    const preview = previewRef.current
+    if (!preview || prefersReducedMotion()) return
+    gsap.fromTo(preview, { autoAlpha: 0.28, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.46, ease: EASE, overwrite: true })
+  }, [role])
+
+  useEffect(() => {
+    const pill = pillRef.current
+    if (!pill || prefersReducedMotion()) return
+    gsap.fromTo(pill, { autoAlpha: 0.45, y: 4 }, { autoAlpha: 1, y: 0, duration: 0.32, ease: EASE, overwrite: true })
+  }, [specimenFamily, specimenWeight, size, tracking, ruleOk])
 
   const leadingChoice = LEADING.find((item) => item.pt === leading) ?? LEADING[1]
 
@@ -831,97 +839,54 @@ function TypographySection() {
 
       <div className="block specimen">
         <h3>Live specimen</h3>
-        <div className="controls">
-          <label>
+        <div className="studio-grid">
+          <label className="studio-text">
             Text
             <input type="text" value={text} onChange={(event) => setText(event.target.value)} />
           </label>
           <div className="control-group">
             <span>Role</span>
-            <div className="segmented" role="group" aria-label="Type role">
-              {(
-                [
-                  ['heading', 'Heading'],
-                  ['body', 'Body'],
-                  ['label', 'Label'],
-                ] as const
-              ).map(([id, label]) => (
-                <button
-                  key={id}
-                  type="button"
-                  className="segment"
-                  aria-pressed={role === id}
-                  onClick={() => changeRole(id)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
+            <SlideSegmented label="Type role" value={role} options={roleOptions} onChange={changeRole} />
           </div>
           <div className="control-group">
             <span>Weight</span>
-            <div className="segmented" role="group" aria-label="Weight">
-              {weights.map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  className="segment"
-                  aria-pressed={weight === item}
-                  onClick={() => setWeight(item)}
-                >
-                  {item === 700 ? 'Bold' : item === 600 ? 'SemiBold' : item === 500 ? 'Medium' : 'Regular'}
-                </button>
-              ))}
-            </div>
+            <SlideSegmented label="Weight" value={weight} options={weightOptions} onChange={setWeight} />
           </div>
-          <label>
-            Size {size}px
-            <input type="range" min={12} max={84} value={size} onChange={(event) => setSize(Number(event.target.value))} />
+        </div>
+        <div className="studio-sliders">
+          <label className="studio-range" onDoubleClick={() => setSize(defaultSize)}>
+            <span className="studio-range-head">
+              <span>Size</span>
+              <span className="tabular">{size} px</span>
+            </span>
+            <input
+              type="range"
+              min={12}
+              max={84}
+              value={size}
+              style={{ '--fill': `${((size - 12) / (84 - 12)) * 100}%` } as CSSProperties}
+              onChange={(event) => setSize(Number(event.target.value))}
+            />
+          </label>
+          <label className="studio-range" onDoubleClick={() => setTracking(defaultTracking)}>
+            <span className="studio-range-head">
+              <span>Tracking</span>
+              <span className="tabular">{tracking}</span>
+            </span>
+            <input
+              type="range"
+              min={trackingRange.min}
+              max={trackingRange.max}
+              value={tracking}
+              style={{
+                '--fill': `${((tracking - trackingRange.min) / (trackingRange.max - trackingRange.min)) * 100}%`,
+              } as CSSProperties}
+              onChange={(event) => setTracking(Number(event.target.value))}
+            />
           </label>
         </div>
-        <label className="tracking-control">
-          Tracking {tracking}
-          <input
-            type="range"
-            min={trackingRange.min}
-            max={trackingRange.max}
-            value={tracking}
-            onChange={(event) => setTracking(Number(event.target.value))}
-          />
-        </label>
-        <div className="specimen-pills" role="group" aria-label="Specimen face">
-          <button
-            type="button"
-            className="choice"
-            aria-pressed={specimenKey === 'bold'}
-            onClick={() => {
-              changeRole('heading')
-              setWeight(700)
-            }}
-          >
-            Bold
-          </button>
-          <button
-            type="button"
-            className="choice"
-            aria-pressed={specimenKey === 'semibold'}
-            onClick={() => {
-              changeRole('heading')
-              setWeight(600)
-            }}
-          >
-            SemiBold
-          </button>
-          <button
-            type="button"
-            className="choice"
-            aria-pressed={specimenKey === 'dmsans'}
-            onClick={() => changeRole('body')}
-          >
-            DM Sans
-          </button>
-        </div>
         <div
+          ref={previewRef}
           className="specimen-preview"
           tabIndex={0}
           style={{
@@ -934,15 +899,13 @@ function TypographySection() {
           }}
         >
           {text || ' '}
-          <span className="spec-pill">
-            {specimenFamily} {specimenWeight} · tracking {tracking} · leading {specimenLeading}
+          <span className={`spec-pill${ruleOk ? '' : ' bad'}`} ref={pillRef}>
+            {specimenFamily} {specimenWeight} · {size} px · tracking {tracking} · leading {specimenLeading}
+            {' · '}
+            {ruleOk ? 'within rules' : 'below 15 px'}
           </span>
         </div>
-        <p className={`rule-flag${poppinsTooSmall ? ' bad' : ''}`}>
-          {poppinsTooSmall
-            ? 'Poppins is below 15 px. Raise the size. The brand does not set Poppins smaller than that.'
-            : 'Within the Ravex type rules for this role.'}
-        </p>
+        <p className={`rule-flag${ruleOk ? '' : ' bad'}`}>{ruleCopy}</p>
       </div>
 
       <div className="block">
@@ -1147,7 +1110,7 @@ function LayoutSection() {
               )}
             </h3>
             <p className="support">Clean up repetitive work, and keep the next step obvious.</p>
-            <button className="cta orange" type="button">
+            <button className="cta green" type="button">
               Book a call
             </button>
           </div>
@@ -1158,7 +1121,7 @@ function LayoutSection() {
         </article>
       </div>
       <p className="caption" style={{ marginTop: 10 }}>
-        Margins sit near 7% of the width. The website button is the one burnt-orange action on this screen.
+        Margins sit near 7% of the width. The website button is the one dark-green action on this screen.
       </p>
     </section>
   )

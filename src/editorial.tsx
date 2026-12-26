@@ -243,19 +243,66 @@ export function EraCompare({
           </button>
         ))}
       </div>
-      <div className="era-stage">
+      <div className="era-stage" tabIndex={0}>
         <div className="era-pane era-before" ref={beforeRef}>
           {before}
         </div>
         <div className="era-pane era-after" ref={afterRef}>
           {after}
         </div>
+        <p className="era-note">
+          {era === 'before'
+            ? 'The earlier mark was set in capitals, without the full stop.'
+            : 'Lowercase feels calmer and more welcoming than all-caps, and the stop finishes the mark.'}
+        </p>
       </div>
-      <p className="note era-note">
-        {era === 'before'
-          ? 'The earlier mark was set in capitals, without the full stop.'
-          : 'Lowercase feels calmer and more welcoming than all-caps, and the stop finishes the mark.'}
-      </p>
+    </div>
+  )
+}
+
+export function SlideSegmented<T extends string | number>({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string
+  value: T
+  options: ReadonlyArray<{ value: T; label: string }>
+  onChange: (value: T) => void
+}) {
+  const railRef = useRef<HTMLDivElement>(null)
+  const thumbRef = useRef<HTMLSpanElement>(null)
+  const optionKey = options.map((option) => `${String(option.value)}:${option.label}`).join('|')
+
+  useLayoutEffect(() => {
+    const thumb = thumbRef.current
+    const active = railRef.current?.querySelector<HTMLElement>(`[data-value="${String(value)}"]`)
+    if (!thumb || !active) return
+    gsap.to(thumb, {
+      x: active.offsetLeft,
+      width: active.offsetWidth,
+      duration: prefersReducedMotion() ? 0 : 0.38,
+      ease: EASE,
+      overwrite: true,
+    })
+  }, [value, optionKey])
+
+  return (
+    <div className="slide-seg" role="group" aria-label={label} ref={railRef}>
+      <span className="slide-seg-thumb" ref={thumbRef} aria-hidden="true" />
+      {options.map((option) => (
+        <button
+          key={String(option.value)}
+          type="button"
+          className="slide-seg-btn"
+          data-value={String(option.value)}
+          aria-pressed={value === option.value}
+          onClick={() => onChange(option.value)}
+        >
+          {option.label}
+        </button>
+      ))}
     </div>
   )
 }
