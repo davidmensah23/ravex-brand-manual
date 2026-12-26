@@ -18,7 +18,18 @@ import {
   SlideSegmented,
   WordmarkPins,
 } from './editorial'
-import { BackToTopIcon, CopyIcon, DownloadIcon, PhotoDropIcon, RemoveIcon, ReplaceIcon } from './icons'
+import {
+  BackToTopIcon,
+  CopyIcon,
+  DownloadIcon,
+  MuteIcon,
+  PauseIcon,
+  PhotoDropIcon,
+  PlayIcon,
+  RemoveIcon,
+  ReplaceIcon,
+  UnmuteIcon,
+} from './icons'
 import { AnimatedWordmark, ConstructionMark, WordmarkMark } from './marks'
 import { EASE, gsap, prefersReducedMotion, scrollToId } from './motion'
 import { useEditorialMotion } from './useEditorialMotion'
@@ -1468,10 +1479,168 @@ const FRAME_ZONES = [
   },
 ] as const
 
+const LOGO_CLIPS = {
+  horizontal: {
+    label: '16:9 Horizontal',
+    poster: '/assets/video/ravex-logo-horizontal.jpg',
+    sources: [{ src: '/assets/video/ravex-logo-horizontal.mp4', type: 'video/mp4' }],
+    downloads: [{ href: '/assets/video/ravex-logo-horizontal.mp4', filename: 'ravex-logo-horizontal.mp4', label: 'Download MP4' }],
+    ratio: '16 / 9',
+    note: '1920 × 1080 · 10 seconds · H.264 with sound.',
+  },
+  vertical: {
+    label: '9:16 Vertical',
+    poster: '/assets/video/ravex-logo-vertical.jpg',
+    sources: [{ src: '/assets/video/ravex-logo-vertical.mp4', type: 'video/mp4' }],
+    downloads: [{ href: '/assets/video/ravex-logo-vertical.mp4', filename: 'ravex-logo-vertical.mp4', label: 'Download MP4' }],
+    ratio: '9 / 16',
+    note: '1080 × 1920 · 10 seconds · H.264 with sound.',
+  },
+  overlay: {
+    label: 'Transparent overlay',
+    poster: '/assets/video/ravex-logo-lowerthird.png',
+    sources: [
+      { src: '/assets/video/ravex-logo-lowerthird.webm', type: 'video/webm' },
+      { src: '/assets/video/ravex-logo-lowerthird.mp4', type: 'video/mp4' },
+    ],
+    downloads: [
+      { href: '/assets/video/ravex-logo-lowerthird.webm', filename: 'ravex-logo-lowerthird.webm', label: 'Download WebM' },
+      { href: '/assets/video/ravex-logo-lowerthird.mp4', filename: 'ravex-logo-lowerthird.mp4', label: 'Download MP4' },
+    ],
+    ratio: '16 / 9',
+    note: 'Transparent WebM for overlays. MP4 fallback sits on Chocolate.',
+  },
+} as const
+
+function LogoAnimationShowcase({ onDownload }: { onDownload: (filename: string) => void }) {
+  const [clip, setClip] = useState<keyof typeof LOGO_CLIPS>('horizontal')
+  const [ground, setGround] = useState<'dark' | 'light'>('dark')
+  const [playing, setPlaying] = useState(false)
+  const [muted, setMuted] = useState(true)
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const active = LOGO_CLIPS[clip]
+
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video) return
+    video.pause()
+    video.load()
+    setPlaying(false)
+  }, [clip])
+
+  async function togglePlay() {
+    const video = videoRef.current
+    if (!video) return
+    if (video.paused) {
+      try {
+        await video.play()
+        setPlaying(true)
+      } catch {
+        setPlaying(false)
+      }
+      return
+    }
+    video.pause()
+    setPlaying(false)
+  }
+
+  function toggleMute() {
+    const video = videoRef.current
+    if (!video) return
+    video.muted = !video.muted
+    setMuted(video.muted)
+  }
+
+  return (
+    <div className="block logo-anim">
+      <div className="logo-anim-head">
+        <div>
+          <h3>Logo animation</h3>
+          <p className="note">Three masters for film, stories, and lower-thirds. Switch the stage, then download the file you need.</p>
+        </div>
+        <SlideSegmented
+          label="Logo animation format"
+          value={clip}
+          options={[
+            { value: 'horizontal', label: '16:9 Horizontal' },
+            { value: 'vertical', label: '9:16 Vertical' },
+            { value: 'overlay', label: 'Transparent overlay' },
+          ]}
+          onChange={setClip}
+        />
+      </div>
+      {clip === 'overlay' ? (
+        <SlideSegmented
+          label="Overlay preview ground"
+          value={ground}
+          options={[
+            { value: 'dark', label: 'Dark ground' },
+            { value: 'light', label: 'Light ground' },
+          ]}
+          onChange={setGround}
+        />
+      ) : null}
+      <div
+        className={`logo-anim-stage${clip === 'vertical' ? ' vertical' : ''}${clip === 'overlay' ? ` overlay ${ground}` : ''}`}
+        style={{ aspectRatio: active.ratio }}
+      >
+        <video
+          key={clip}
+          ref={videoRef}
+          poster={active.poster}
+          playsInline
+          preload="metadata"
+          muted={muted}
+          loop
+          onPlay={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+        >
+          {active.sources.map((source) => (
+            <source key={source.src} src={source.src} type={source.type} />
+          ))}
+        </video>
+        <div className="logo-anim-controls">
+          <button className="logo-anim-btn" type="button" onClick={() => void togglePlay()} aria-label={playing ? 'Pause' : 'Play'}>
+            {playing ? <PauseIcon /> : <PlayIcon />}
+          </button>
+          <button className="logo-anim-btn" type="button" onClick={toggleMute} aria-label={muted ? 'Unmute' : 'Mute'}>
+            {muted ? <MuteIcon /> : <UnmuteIcon />}
+          </button>
+        </div>
+      </div>
+      <div className="logo-anim-foot">
+        <p className="note">{active.note}</p>
+        <div className="logo-anim-downloads">
+          {active.downloads.map((item) => (
+            <button
+              key={item.filename}
+              className="download-pill logo-anim-pill"
+              type="button"
+              onClick={() => {
+                startDownload(item.href, item.filename)
+                onDownload(item.filename)
+              }}
+            >
+              <DownloadIcon />
+              {item.label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function VideoSection() {
   const [beat, setBeat] = useState(0)
   const [step, setStep] = useState(0)
   const [zone, setZone] = useState<(typeof FRAME_ZONES)[number]['id']>('logo')
+  const [toast, setToast] = useState('')
+
+  function confirmDownload(filename: string) {
+    setToast(`Downloaded ${filename}`)
+    window.setTimeout(() => setToast(''), 1800)
+  }
 
   useEffect(() => {
     if (beat >= 3) return
@@ -1492,6 +1661,8 @@ function VideoSection() {
         title="Video"
         lede="Problem first, Ravex last. Quick and calm. Ease-out moves of 200 to 400 ms. Words build line by line."
       />
+
+      <LogoAnimationShowcase onDownload={confirmDownload} />
 
       <div className="block">
         <h3>‘DM FOR PRICE’ LOST THE SALE.</h3>
@@ -1658,6 +1829,7 @@ function VideoSection() {
           </button>
         </div>
       </div>
+      <CopyToast message={toast} />
     </section>
   )
 }
@@ -1675,10 +1847,12 @@ function DownloadPill({
   href,
   filename,
   onDone,
+  label = 'Download',
 }: {
   href: string
   filename: string
   onDone: (filename: string) => void
+  label?: string
 }) {
   return (
     <button
@@ -1690,7 +1864,7 @@ function DownloadPill({
       }}
     >
       <DownloadIcon />
-      Download
+      {label}
     </button>
   )
 }
@@ -1861,6 +2035,56 @@ function ChecklistSection() {
             <p className="note">PDF · 7.0 MB · the October 2026 brand manual for sharing and print.</p>
             <DownloadPill href="/assets/manual/ravex-brand-manual-edition-04.pdf" filename="ravex-brand-manual-edition-04.pdf" onDone={confirmDownload} />
           </article>
+        </div>
+
+        <div className="download-group">
+          <h3>Logo animations</h3>
+          <div className="download-grid logo-anim-grid">
+            <article className="download-tile" tabIndex={0}>
+              <span className="download-preview video">
+                <img src="/assets/video/ravex-logo-horizontal.jpg" alt="" />
+                <DownloadPill
+                  href="/assets/video/ravex-logo-horizontal.mp4"
+                  filename="ravex-logo-horizontal.mp4"
+                  label="Download MP4"
+                  onDone={confirmDownload}
+                />
+              </span>
+              <span>16:9 Horizontal</span>
+            </article>
+            <article className="download-tile" tabIndex={0}>
+              <span className="download-preview video vertical">
+                <img src="/assets/video/ravex-logo-vertical.jpg" alt="" />
+                <DownloadPill
+                  href="/assets/video/ravex-logo-vertical.mp4"
+                  filename="ravex-logo-vertical.mp4"
+                  label="Download MP4"
+                  onDone={confirmDownload}
+                />
+              </span>
+              <span>9:16 Vertical</span>
+            </article>
+            <article className="download-tile" tabIndex={0}>
+              <span className="download-preview video">
+                <img src="/assets/video/ravex-logo-lowerthird.png" alt="" />
+                <span className="download-pill-row">
+                  <DownloadPill
+                    href="/assets/video/ravex-logo-lowerthird.webm"
+                    filename="ravex-logo-lowerthird.webm"
+                    label="Download WebM"
+                    onDone={confirmDownload}
+                  />
+                  <DownloadPill
+                    href="/assets/video/ravex-logo-lowerthird.mp4"
+                    filename="ravex-logo-lowerthird.mp4"
+                    label="Download MP4"
+                    onDone={confirmDownload}
+                  />
+                </span>
+              </span>
+              <span>Transparent overlay</span>
+            </article>
+          </div>
         </div>
 
         <div className="download-group">

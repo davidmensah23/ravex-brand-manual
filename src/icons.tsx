@@ -77,3 +77,40 @@ export function BackToTopIcon({ className }: { className?: string }) {
     </Icon>
   )
 }
+
+export function PlayIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <path d="M9.1 7.15v9.7c0 .72.8 1.15 1.4.76l7.05-4.85a.92.92 0 0 0 0-1.52L10.5 6.39c-.6-.39-1.4.04-1.4.76Z" {...stroke} />
+    </Icon>
+  )
+}
+
+export function PauseIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <rect x="7.2" y="6.4" width="3.3" height="11.2" rx="1.4" {...stroke} />
+      <rect x="13.5" y="6.4" width="3.3" height="11.2" rx="1.4" {...stroke} />
+    </Icon>
+  )
+}
+
+export function MuteIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <path d="M5.2 9.4h2.3L11.2 6.3v11.4L7.5 14.6H5.2A1.4 1.4 0 0 1 3.8 13.2v-2.4A1.4 1.4 0 0 1 5.2 9.4Z" {...stroke} />
+      <path d="M15.1 9.3 19 13.2" {...stroke} />
+      <path d="M19 9.3 15.1 13.2" {...stroke} />
+    </Icon>
+  )
+}
+
+export function UnmuteIcon({ className }: { className?: string }) {
+  return (
+    <Icon className={className}>
+      <path d="M5.2 9.4h2.3L11.2 6.3v11.4L7.5 14.6H5.2A1.4 1.4 0 0 1 3.8 13.2v-2.4A1.4 1.4 0 0 1 5.2 9.4Z" {...stroke} />
+      <path d="M14.6 9.15a3.4 3.4 0 0 1 0 5.7" {...stroke} />
+      <path d="M16.7 7.2a6 6 0 0 1 0 9.6" {...stroke} />
+    </Icon>
+  )
+}
