@@ -194,23 +194,8 @@ export function EraCompare({
   after: ReactNode
 }) {
   const [era, setEra] = useState<'before' | 'after'>('after')
-  const stageRef = useRef<HTMLDivElement>(null)
-  const thumbRef = useRef<HTMLSpanElement>(null)
   const beforeRef = useRef<HTMLDivElement>(null)
   const afterRef = useRef<HTMLDivElement>(null)
-
-  useLayoutEffect(() => {
-    const thumb = thumbRef.current
-    const active = stageRef.current?.parentElement?.querySelector<HTMLElement>(`[data-era="${era}"]`)
-    if (!thumb || !active) return
-    gsap.to(thumb, {
-      x: active.offsetLeft,
-      width: active.offsetWidth,
-      duration: prefersReducedMotion() ? 0 : 0.4,
-      ease: EASE,
-      overwrite: true,
-    })
-  }, [era])
 
   useEffect(() => {
     const show = era === 'before' ? beforeRef.current : afterRef.current
@@ -227,22 +212,15 @@ export function EraCompare({
 
   return (
     <div className="era-compare">
-      <div className="era-toggle" role="tablist" aria-label="Wordmark era" ref={stageRef}>
-        <span className="era-thumb" ref={thumbRef} aria-hidden="true" />
-        {(['before', 'after'] as const).map((item) => (
-          <button
-            key={item}
-            type="button"
-            role="tab"
-            data-era={item}
-            className="era-btn"
-            aria-selected={era === item}
-            onClick={() => setEra(item)}
-          >
-            {item === 'before' ? 'Before' : 'After'}
-          </button>
-        ))}
-      </div>
+      <SlideSegmented
+        label="Wordmark era"
+        value={era}
+        options={[
+          { value: 'before', label: 'Before' },
+          { value: 'after', label: 'After' },
+        ]}
+        onChange={setEra}
+      />
       <div className="era-stage" tabIndex={0}>
         <div className="era-pane era-before" ref={beforeRef}>
           {before}
@@ -273,19 +251,32 @@ export function SlideSegmented<T extends string | number>({
 }) {
   const railRef = useRef<HTMLDivElement>(null)
   const thumbRef = useRef<HTMLSpanElement>(null)
+  const placed = useRef(false)
   const optionKey = options.map((option) => `${String(option.value)}:${option.label}`).join('|')
 
   useLayoutEffect(() => {
-    const thumb = thumbRef.current
-    const active = railRef.current?.querySelector<HTMLElement>(`[data-value="${String(value)}"]`)
-    if (!thumb || !active) return
-    gsap.to(thumb, {
-      x: active.offsetLeft,
-      width: active.offsetWidth,
-      duration: prefersReducedMotion() ? 0 : 0.38,
-      ease: EASE,
-      overwrite: true,
-    })
+    const place = (animate: boolean) => {
+      const thumb = thumbRef.current
+      const active = railRef.current?.querySelector<HTMLElement>(`[data-value="${String(value)}"]`)
+      if (!thumb || !active) return
+      const next = { x: active.offsetLeft, width: active.offsetWidth }
+      if (!animate || prefersReducedMotion()) {
+        gsap.set(thumb, next)
+        return
+      }
+      gsap.to(thumb, {
+        ...next,
+        duration: 0.38,
+        ease: EASE,
+        overwrite: true,
+      })
+    }
+
+    place(placed.current)
+    placed.current = true
+    const onResize = () => place(false)
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
   }, [value, optionKey])
 
   return (

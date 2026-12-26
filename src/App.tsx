@@ -364,20 +364,16 @@ function ConstructionCard() {
         the room the mark needs.
       </p>
       <div className="construct-card">
-        <div className="segmented" role="tablist" aria-label="Construction views">
-          {(['anatomy', 'grid', 'clearspace'] as const).map((item) => (
-            <button
-              key={item}
-              type="button"
-              role="tab"
-              aria-selected={tab === item}
-              className="segment"
-              onClick={() => setTab(item)}
-            >
-              {item === 'anatomy' ? 'Anatomy' : item === 'grid' ? 'Grid' : 'Clearspace'}
-            </button>
-          ))}
-        </div>
+        <SlideSegmented
+          label="Construction views"
+          value={tab}
+          options={[
+            { value: 'anatomy', label: 'Anatomy' },
+            { value: 'grid', label: 'Grid' },
+            { value: 'clearspace', label: 'Clearspace' },
+          ]}
+          onChange={setTab}
+        />
         <div className="construct-stage">
           <ConstructionMark mode={tab} />
         </div>
@@ -524,14 +520,15 @@ function WordmarkSection() {
             </div>
           </div>
           <div className="play-panel">
-            <div className="segmented" role="group" aria-label="Mark">
-              <button type="button" className="segment" aria-pressed={mark === 'wordmark'} onClick={() => setMark('wordmark')}>
-                Wordmark
-              </button>
-              <button type="button" className="segment" aria-pressed={mark === 'icon'} onClick={() => setMark('icon')}>
-                Icon
-              </button>
-            </div>
+            <SlideSegmented
+              label="Mark"
+              value={mark}
+              options={[
+                { value: 'wordmark', label: 'Wordmark' },
+                { value: 'icon', label: 'Icon' },
+              ]}
+              onChange={setMark}
+            />
             <div className="swatch-row" role="group" aria-label="Background">
               {SURFACES.map((item) => (
                 <button
