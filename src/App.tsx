@@ -66,6 +66,19 @@ function useScrollSpy() {
   return active
 }
 
+function ProgressiveBlur({ hidden }: { hidden: boolean }) {
+  return (
+    <div className={`progressive-blur${hidden ? ' is-hidden' : ''}`} aria-hidden="true">
+      <span className="progressive-blur-layer" />
+      <span className="progressive-blur-layer" />
+      <span className="progressive-blur-layer" />
+      <span className="progressive-blur-layer" />
+      <span className="progressive-blur-layer" />
+      <span className="progressive-blur-feather" />
+    </div>
+  )
+}
+
 function Chapter({ num, title, lede }: { num: string; title: string; lede: string }) {
   return (
     <header className="chapter">
@@ -241,6 +254,8 @@ export default function App() {
 
         <SiteFooter />
       </main>
+
+      <ProgressiveBlur hidden={footerInView} />
 
       <SectionDock active={active} hidden={onCover || menuOpen || footerInView} />
 
