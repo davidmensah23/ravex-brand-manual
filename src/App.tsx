@@ -310,17 +310,19 @@ function Evolution() {
       </div>
 
       <div className="block">
-        <h3>From RAVEX. to ravex.</h3>
-        <p className="note">
-          The original wordmark was the word set in Poppins SemiBold. It was redrawn in lowercase to feel more modern,
-          open and direct. The master file is the drawing, not live type.
-        </p>
+        <div className="block-head">
+          <h3>From RAVEX. to ravex.</h3>
+          <p className="note">
+            The original wordmark was the word set in Poppins SemiBold. It was redrawn in lowercase to feel more modern,
+            open and direct. The master file is the drawing, not live type.
+          </p>
+        </div>
         <div className="caps-compare">
-          <div>
+          <div className="caps-card" tabIndex={0}>
             <p className="stock-caps">RAVEX.</p>
             <p className="caption">Original setting in Poppins SemiBold.</p>
           </div>
-          <div>
+          <div className="caps-card" tabIndex={0}>
             <WordmarkMark letter="#8d8882" dot="#8d8882" />
             <p className="caption">Transformed to lowercase, then optically corrected.</p>
           </div>

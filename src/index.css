@@ -433,6 +433,25 @@ p {
   margin-bottom: 12px;
 }
 
+.block-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 28px 40px;
+}
+
+.block-head h3 {
+  margin-bottom: 0;
+  flex: 0 1 auto;
+}
+
+.block-head .note {
+  margin-left: auto;
+  width: min(100%, 36rem);
+  min-width: 0;
+  text-align: left;
+}
+
 .note,
 .caption {
   color: var(--muted);
@@ -480,14 +499,59 @@ p {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 18px;
-  align-items: end;
+  align-items: stretch;
   margin-top: 20px;
 }
 
-.caps-compare > div {
+.caps-compare > div,
+.caps-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 220px;
   background: var(--offwhite);
   border-radius: var(--r-md);
   padding: 28px;
+}
+
+.caps-card:focus-visible {
+  outline: 2px solid var(--chocolate);
+  outline-offset: 3px;
+}
+
+.caps-card svg {
+  width: min(420px, 86%);
+  height: auto;
+}
+
+.caps-card .caption {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(28, 23, 20, 0.88);
+  color: var(--cream);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  text-align: center;
+  opacity: 0;
+  transform: translateX(-50%) translateY(6px);
+  transition: opacity 240ms ease-out, transform 240ms ease-out;
+  pointer-events: none;
+}
+
+.caps-card:focus-visible .caption,
+.caps-card:focus-within .caption {
+  opacity: 1;
+  transform: translateX(-50%);
 }
 
 .stock-caps,
@@ -2119,6 +2183,17 @@ input[type="range"]::-moz-range-thumb {
     width: 100%;
   }
 
+  .block-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .block-head .note {
+    margin-left: 0;
+    width: 100%;
+  }
+
   .trio,
   .caps-compare,
   .callouts,
@@ -2543,6 +2618,11 @@ body.lightbox-open .section-dock {
   .mock-open:hover .mock-pill {
     opacity: 1;
     transform: none;
+  }
+
+  .caps-card:hover .caption {
+    opacity: 1;
+    transform: translateX(-50%);
   }
 
   .decision-pin:hover .pin-pill {
