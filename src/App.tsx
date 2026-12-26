@@ -1,0 +1,1628 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import {
+  CHECKS,
+  COLOURS,
+  PAIRINGS,
+  SECTIONS,
+  SURFACES,
+  contrastRatio,
+  copySvg,
+  copyText,
+  type SurfaceId,
+} from './brand'
+import { AnimatedWordmark, ConstructionMark, IconMark, WordmarkMark } from './marks'
+
+const LEADING = [
+  { pt: 20, label: '20 pt', status: 'Too tight. Lines sit too close at 18 pt.' },
+  { pt: 25, label: '25 pt', status: 'Comfortable at 18 pt.' },
+  { pt: 30, label: '30 pt', status: 'Comfortable at 18 pt.' },
+  { pt: 40, label: '40 pt', status: 'Too loose. The paragraph drifts apart.' },
+] as const
+
+const FORMATS = [
+  { id: 'square', label: '1080 × 1080', width: 360, height: 360, web: false },
+  { id: 'portrait', label: '1080 × 1350', width: 320, height: 400, web: false },
+  { id: 'a3', label: 'A3 Print', width: 300, height: 424, web: false },
+  { id: 'web', label: 'Web Banner', width: 560, height: 280, web: true },
+] as const
+
+const SAMPLE =
+  'RAVEX helps businesses clean up repetitive work, build solid digital products, and put AI to work where it actually saves time. Based in Accra, Ghana. Working with clients locally and internationally.'
+
+function useScrollSpy() {
+  const [active, setActive] = useState('introduction')
+
+  useEffect(() => {
+    const update = () => {
+      const marker = 140
+      let current: string = SECTIONS[0].id
+      for (const section of SECTIONS) {
+        const node = document.getElementById(section.id)
+        if (!node) continue
+        if (node.getBoundingClientRect().top <= marker) current = section.id
+      }
+      setActive(current)
+    }
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => {
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
+  }, [])
+
+  return active
+}
+
+function Chapter({ num, title, lede }: { num: string; title: string; lede: string }) {
+  return (
+    <header className="chapter">
+      <p className="chapter-num">{num}</p>
+      <div className="chapter-copy">
+        <h2 className="section-title">{title}</h2>
+        <p className="lede">{lede}</p>
+      </div>
+    </header>
+  )
+}
+
+export default function App() {
+  const active = useScrollSpy()
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [query, setQuery] = useState('')
+  const [onCover, setOnCover] = useState(true)
+  const activeIndex = Math.max(
+    0,
+    SECTIONS.findIndex((section) => section.id === active),
+  )
+  const current = SECTIONS[activeIndex] ?? SECTIONS[0]
+  const filtered = SECTIONS.filter((section) => {
+    const haystack = `${section.num} ${section.title} ${section.short}`.toLowerCase()
+    return haystack.includes(query.trim().toLowerCase())
+  })
+
+  useEffect(() => {
+    const update = () => {
+      const cover = document.querySelector('.cover')
+      if (!cover) return
+      setOnCover(cover.getBoundingClientRect().bottom > 88)
+    }
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => {
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMenuOpen(false)
+        setQuery('')
+      }
+    }
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = previous
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [menuOpen])
+
+  function closeMenu() {
+    setMenuOpen(false)
+    setQuery('')
+  }
+
+  function goTo(index: number) {
+    const section = SECTIONS[index]
+    if (!section) return
+    document.getElementById(section.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
+  return (
+    <>
+      <header className={`topbar${onCover && !menuOpen ? ' on-cover' : ''}`}>
+        <a href="#introduction" aria-label="Ravex Consult brand manual">
+          <img
+            className="topbar-mark"
+            src={onCover && !menuOpen ? '/assets/logos/svg/on-charcoal-logo.svg' : '/assets/logos/svg/on-light-bg-logo.svg'}
+            alt="ravex."
+          />
+        </a>
+        <div className="topbar-actions">
+          <button
+            className="menu-btn"
+            type="button"
+            onClick={() => {
+              if (menuOpen) closeMenu()
+              else setMenuOpen(true)
+            }}
+          >
+            {menuOpen ? 'Close' : 'Contents'}
+          </button>
+          <a className="kit-btn" href="/assets/kit/ravex-brand-kit.zip" download>
+            Download kit
+          </a>
+        </div>
+      </header>
+
+      {menuOpen ? (
+        <div className="index-sheet" role="dialog" aria-modal="true" aria-label="Manual contents">
+          <div className="index-head">
+            <p>Edition 04</p>
+            <label className="rail-search">
+              <span className="sr-only">Filter sections</span>
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Filter sections"
+              />
+            </label>
+          </div>
+          <nav className="index-list" aria-label="Manual sections">
+            {filtered.map((section) => (
+              <a
+                key={section.id}
+                href={`#${section.id}`}
+                className={active === section.id ? 'active' : undefined}
+                onClick={() => closeMenu()}
+              >
+                <span className="num">{section.num}</span>
+                <span>{section.title}</span>
+              </a>
+            ))}
+            {filtered.length === 0 ? <p className="note">No section matches that filter.</p> : null}
+          </nav>
+        </div>
+      ) : null}
+
+      <main className="main">
+        <section className="cover">
+          <div className="cover-top">
+            <span>Ravex Brand Manual</span>
+            <span>Edition 04</span>
+            <span>October 2026</span>
+          </div>
+          <img className="cover-mark" src="/assets/logos/svg/on-charcoal-logo.svg" alt="ravex." />
+          <div className="cover-bottom">
+            <h1>How Ravex looks, everywhere it shows up.</h1>
+            <div className="cover-meta">
+              <span>WWW.RAVEXCONSULT.ORG</span>
+              <span>Accra, Ghana</span>
+            </div>
+          </div>
+        </section>
+
+        <Introduction />
+        <Evolution />
+        <WordmarkSection />
+        <ColourSection />
+        <TypographySection />
+        <PatternsSection />
+        <LayoutSection />
+        <InUseSection />
+        <VideoSection />
+        <ChecklistSection />
+
+        <footer className="footer">
+          <span>Ravex Consult · Accra, Ghana</span>
+          <span>WWW.RAVEXCONSULT.ORG</span>
+          <span>Designed by David Martey Mensah</span>
+        </footer>
+      </main>
+
+      {onCover || menuOpen ? null : (
+      <nav className="pager" aria-label="Section pagination">
+        <button type="button" className="pager-btn" onClick={() => goTo(activeIndex - 1)} disabled={activeIndex === 0} aria-label="Previous section">
+          ←
+        </button>
+        <a className="pager-label" href={`#${current.id}`}>
+          <img src="/assets/logos/svg/on-light-bg-logo.svg" alt="" />
+          <span>
+            — {current.num} {current.short}
+          </span>
+        </a>
+        <button
+          type="button"
+          className="pager-btn"
+          onClick={() => goTo(activeIndex + 1)}
+          disabled={activeIndex === SECTIONS.length - 1}
+          aria-label="Next section"
+        >
+          →
+        </button>
+      </nav>
+      )}
+    </>
+  )
+}
+
+function Introduction() {
+  return (
+    <section className="section" id="introduction">
+      <Chapter
+        num="00"
+        title="Introduction"
+        lede="Ravex Consult is an Accra studio for Ghanaian and international businesses. The work is practical: clean up repetitive work, build solid digital products, and put AI to work where it actually saves time."
+      />
+      <div className="block split">
+        <p className="note">
+          This manual keeps every sign, object, garment and screen looking like it came from the same studio. The rules come
+          from the working brand guide. This edition makes them visual, and it adds the optical notes from the draft
+          guideline: how the lowercase wordmark was drawn, how type should sit, and how the brand patterns are built.
+        </p>
+        <p className="note">
+          Logos come from the master SVG files. Never redraw, retype or recolour the wordmark. Pick the file that matches
+          the background. The R. icon stays in the system for avatars, favicons and compact places where the full wordmark
+          cannot fit.
+        </p>
+      </div>
+      <ol className="contents-list">
+        {SECTIONS.slice(1).map((section) => (
+          <li key={section.id}>
+            <a href={`#${section.id}`}>
+              <span className="num">{section.num}</span>
+              <span>{section.title}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+      <div className="block trio">
+        <div>
+          <p className="meta-label">Studio</p>
+          <p className="note">Ravex Consult, based in Accra, Ghana.</p>
+        </div>
+        <div>
+          <p className="meta-label">Edition</p>
+          <p className="note">Brand Manual Edition 04, October 2026.</p>
+        </div>
+        <div>
+          <p className="meta-label">Design</p>
+          <p className="note">David Martey Mensah.</p>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function Evolution() {
+  return (
+    <section className="section" id="evolution">
+      <Chapter
+        num="01"
+        title="Evolution & Anatomy"
+        lede="The earlier mark was set in capitals. The current wordmark is lowercase, drawn from Poppins SemiBold, and finished with a full stop."
+      />
+
+      <div className="block">
+        <h3>Before and after</h3>
+        <div className="evo-grid">
+          <figure>
+            <div className="before-frame">
+              <img src="/assets/before/before-wordmark-caps.png" alt="Previous Ravex wordmark in capitals" />
+            </div>
+            <figcaption className="caption-under">Before. Capitals, no full stop.</figcaption>
+          </figure>
+          <figure>
+            <div className="after-frame">
+              <WordmarkMark letter="#CF693D" dot="#1C1714" />
+            </div>
+            <figcaption className="caption-under">After. Lowercase ravex. with the chocolate full stop.</figcaption>
+          </figure>
+          <figure>
+            <div className="before-frame cream-ground">
+              <img src="/assets/before/before-r-cream.png" alt="Previous R. icon on cream" />
+            </div>
+            <figcaption className="caption-under">Before. R. icon on cream.</figcaption>
+          </figure>
+          <figure>
+            <div className="after-frame">
+              <IconMark letter="#CF693D" dot="#1C1714" className="icon-preview" />
+            </div>
+            <figcaption className="caption-under">After. Updated R. icon, terracotta letter and chocolate stop.</figcaption>
+          </figure>
+          <figure>
+            <div className="before-frame terra-ground">
+              <img src="/assets/before/before-r-terracotta.png" alt="Previous R. icon on terracotta" />
+            </div>
+            <figcaption className="caption-under">Before. R. icon on terracotta.</figcaption>
+          </figure>
+          <figure>
+            <div className="stage" style={{ background: '#CF693D', minHeight: 180 }}>
+              <IconMark letter="#FFFFFF" dot="#1C1714" />
+            </div>
+            <figcaption className="caption-under">After. R. icon on terracotta: white letter, chocolate stop.</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div className="block">
+        <h3>From RAVEX. to ravex.</h3>
+        <p className="note">
+          The original wordmark was the word set in Poppins SemiBold. It was redrawn in lowercase to feel more modern,
+          open and direct. The master file is the drawing, not live type.
+        </p>
+        <div className="caps-compare">
+          <div>
+            <p className="stock-caps">RAVEX.</p>
+            <p className="caption">Original setting in Poppins SemiBold.</p>
+          </div>
+          <div>
+            <WordmarkMark letter="#8d8882" dot="#8d8882" />
+            <p className="caption">Transformed to lowercase, then optically corrected.</p>
+          </div>
+        </div>
+      </div>
+
+      <ConstructionCard />
+    </section>
+  )
+}
+
+function ConstructionCard() {
+  const [tab, setTab] = useState<'anatomy' | 'grid' | 'clearspace'>('anatomy')
+  const copy = {
+    anatomy:
+      'The ear of the r, the crossbars of the e and the x, and the tracking were adjusted after the shift from RAVEX. to ravex.',
+    grid: 'Verticals mark each letter edge. Horizontals mark the cap line, the middle, the baseline, and the centre of the full stop.',
+    clearspace: 'The outer frame sits one full stop beyond the mark on every side. Nothing enters that zone.',
+  } as const
+
+  return (
+    <div className="block">
+      <h3>Construction</h3>
+      <p className="note">
+        The letters are not a straight conversion of Poppins. Use the three views to read the drawing, the measure, and
+        the room the mark needs.
+      </p>
+      <div className="construct-card">
+        <div className="segmented" role="tablist" aria-label="Construction views">
+          {(['anatomy', 'grid', 'clearspace'] as const).map((item) => (
+            <button
+              key={item}
+              type="button"
+              role="tab"
+              aria-selected={tab === item}
+              className="segment"
+              onClick={() => setTab(item)}
+            >
+              {item === 'anatomy' ? 'Anatomy' : item === 'grid' ? 'Grid' : 'Clearspace'}
+            </button>
+          ))}
+        </div>
+        <div className="construct-stage">
+          <ConstructionMark mode={tab} />
+        </div>
+        {tab === 'anatomy' ? (
+          <p className="note construct-legend">Callouts: r ear, e crossbar, x crossbar, optical tracking.</p>
+        ) : null}
+        {tab === 'grid' ? (
+          <p className="note construct-legend">Measures: cap, mid, stop centre, baseline, and each letter edge.</p>
+        ) : null}
+        {tab === 'clearspace' ? (
+          <p className="note construct-legend">Clear space equals one full stop on every side of the mark.</p>
+        ) : null}
+        <p className="note">{copy[tab]}</p>
+        {tab === 'anatomy' ? (
+          <div className="callouts">
+            <p>The ear of the r was adjusted to match the stem and the overall appearance of the letter.</p>
+            <p>The crossbars of the e and the x were adjusted to match the weight and width of each stem.</p>
+            <p>RAVEX. became ravex. Tracking was opened so the lowercase word reads as one mark.</p>
+          </div>
+        ) : null}
+      </div>
+    </div>
+  )
+}
+
+function readImageTone(url: string) {
+  return new Promise<'light' | 'dark'>((resolve) => {
+    const image = new Image()
+    image.onload = () => {
+      const canvas = document.createElement('canvas')
+      canvas.width = 24
+      canvas.height = 24
+      const context = canvas.getContext('2d')
+      if (!context) {
+        resolve('light')
+        return
+      }
+      context.drawImage(image, 0, 0, 24, 24)
+      const pixels = context.getImageData(0, 0, 24, 24).data
+      let total = 0
+      for (let index = 0; index < pixels.length; index += 4) {
+        total += (0.2126 * pixels[index] + 0.7152 * pixels[index + 1] + 0.0722 * pixels[index + 2]) / 255
+      }
+      resolve(total / (pixels.length / 4) > 0.55 ? 'light' : 'dark')
+    }
+    image.onerror = () => resolve('light')
+    image.src = url
+  })
+}
+
+function WordmarkSection() {
+  const [surfaceId, setSurfaceId] = useState<SurfaceId>('cream')
+  const [mark, setMark] = useState<'wordmark' | 'icon'>('wordmark')
+  const [size, setSize] = useState(72)
+  const [photo, setPhoto] = useState<string | null>(null)
+  const [photoTone, setPhotoTone] = useState<'light' | 'dark'>('light')
+  const [dragOver, setDragOver] = useState(false)
+  const [playKey, setPlayKey] = useState(1)
+  const [copied, setCopied] = useState('')
+  const fileRef = useRef<HTMLInputElement>(null)
+
+  const surface = SURFACES.find((item) => item.id === surfaceId) ?? SURFACES[0]
+  const usingPhoto = Boolean(photo)
+  const photoSurface = SURFACES.find((item) => item.id === (photoTone === 'light' ? 'cream' : 'chocolate')) ?? SURFACES[0]
+  const active = usingPhoto ? photoSurface : surface
+  const fileName = mark === 'wordmark' ? active.wordmarkFile : active.iconFile
+  const svgPath = mark === 'wordmark' ? active.wordmarkSvg : active.iconSvg
+  const pngPath = mark === 'wordmark' ? active.wordmarkPng : active.iconPng
+  const belowMin = size < 24
+
+  useEffect(() => {
+    return () => {
+      if (photo) URL.revokeObjectURL(photo)
+    }
+  }, [photo])
+
+  async function applyFile(file: File | undefined) {
+    if (!file || !file.type.startsWith('image/')) return
+    const url = URL.createObjectURL(file)
+    const tone = await readImageTone(url)
+    setPhoto((current) => {
+      if (current) URL.revokeObjectURL(current)
+      return url
+    })
+    setPhotoTone(tone)
+  }
+
+  async function onCopy() {
+    await copySvg(svgPath)
+    setCopied('SVG copied')
+    window.setTimeout(() => setCopied(''), 1400)
+  }
+
+  return (
+    <section className="section" id="wordmark">
+      <Chapter
+        num="02"
+        title="Wordmark & Icon"
+        lede="One wordmark, lowercase, with a full stop. Match the file to the ground. The R. icon is the compact companion for avatars, favicons and tight spaces."
+      />
+
+      <div className="block">
+        <h3>Logo playground</h3>
+        <p className="note">
+          Choose a ground, or drop in a photograph. The master file swaps to the colourway approved for that ground. Keep
+          the mark at least 24 px tall.
+        </p>
+        <div className="playground">
+          <div
+            className={`play-stage${dragOver ? ' drag' : ''}`}
+            style={{
+              background: photo ? `center / cover no-repeat url(${photo})` : surface.hex,
+            }}
+            onDragOver={(event) => {
+              event.preventDefault()
+              setDragOver(true)
+            }}
+            onDragLeave={() => setDragOver(false)}
+            onDrop={(event) => {
+              event.preventDefault()
+              setDragOver(false)
+              void applyFile(event.dataTransfer.files[0])
+            }}
+          >
+            <img
+              src={svgPath}
+              alt={mark === 'wordmark' ? 'ravex. wordmark' : 'R. icon'}
+              style={{ height: size, width: 'auto', maxWidth: '78%' }}
+            />
+          </div>
+          <div className="play-panel">
+            <div className="segmented" role="group" aria-label="Mark">
+              <button type="button" className="segment" aria-pressed={mark === 'wordmark'} onClick={() => setMark('wordmark')}>
+                Wordmark
+              </button>
+              <button type="button" className="segment" aria-pressed={mark === 'icon'} onClick={() => setMark('icon')}>
+                Icon
+              </button>
+            </div>
+            <div className="swatch-row" role="group" aria-label="Background">
+              {SURFACES.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className="swatch-dot"
+                  aria-pressed={!usingPhoto && surfaceId === item.id}
+                  aria-label={`${item.label} ${item.hex}`}
+                  title={`${item.label} ${item.hex}`}
+                  style={{ background: item.hex }}
+                  onClick={() => {
+                    setSurfaceId(item.id)
+                    setPhoto((current) => {
+                      if (current) URL.revokeObjectURL(current)
+                      return null
+                    })
+                  }}
+                />
+              ))}
+            </div>
+            <p className="file-name">{usingPhoto ? `${fileName} · chosen for this photograph` : `${active.label} · ${fileName}`}</p>
+            <p className="note">{usingPhoto ? 'The file follows the average tone of the photograph. On a busy image, set the mark on a solid cream, terracotta or chocolate panel.' : active.note}</p>
+            <label className="dropzone">
+              Drop a background image, or choose a file
+              <input
+                ref={fileRef}
+                className="sr-only"
+                type="file"
+                accept="image/*"
+                onChange={(event) => void applyFile(event.target.files?.[0])}
+              />
+            </label>
+            {photo ? (
+              <button
+                className="quiet-btn"
+                type="button"
+                onClick={() =>
+                  setPhoto((current) => {
+                    if (current) URL.revokeObjectURL(current)
+                    return null
+                  })
+                }
+              >
+                Remove image
+              </button>
+            ) : null}
+            <label className="size-control">
+              Size {size} px
+              <input type="range" min={16} max={140} value={size} onChange={(event) => setSize(Number(event.target.value))} />
+            </label>
+            <p className={`rule-flag${belowMin ? ' bad' : ''}`}>
+              {belowMin ? 'Below the 24 px minimum. The full stop will not hold.' : 'At or above the 24 px / 8 mm minimum.'}
+            </p>
+            <div className="toolbar">
+              <button className="quiet-btn" type="button" onClick={() => void onCopy()}>
+                Copy SVG
+              </button>
+              <a className="quiet-btn" href={svgPath} download={fileName}>
+                Download SVG
+              </a>
+              <a className="quiet-btn" href={pngPath} download>
+                Download PNG
+              </a>
+              {copied ? <span className="note">{copied}</span> : null}
+            </div>
+          </div>
+        </div>
+        {surfaceId === 'white' && !usingPhoto ? (
+          <p className="note" style={{ marginTop: 16 }}>
+            Where colour is impossible, use on white logo.svg: the all-black one-colour file for fax, stamps and engraving.
+          </p>
+        ) : null}
+      </div>
+
+      <div className="block">
+        <h3>Letter by letter</h3>
+        <p className="note">
+          Each letter and the full stop carry the IDs from the brand kit SVG. The build is a short ease-out, inside 200 to
+          400 ms.
+        </p>
+        <div className="motion-stage">
+          <button className="motion-replay" type="button" onClick={() => setPlayKey((value) => value + 1)}>
+            Replay
+          </button>
+          <AnimatedWordmark letter="#FFFFFF" dot="#CF693D" playKey={playKey} />
+        </div>
+      </div>
+
+      <div className="block">
+        <h3>The R. icon</h3>
+        <p className="note">
+          Use the icon when the wordmark cannot fit: a favicon, an avatar, a small app mark. It follows the same ground
+          rules as the wordmark.
+        </p>
+        <div className="icon-grid">
+          {SURFACES.map((item) => (
+            <div key={item.id} className="icon-cell" style={{ background: item.hex }}>
+              <img src={item.iconSvg} alt={`R. icon on ${item.label}`} />
+              <span
+                className="caption"
+                style={{ color: item.id === 'cream' || item.id === 'offwhite' || item.id === 'white' ? undefined : '#F5F0E8' }}
+              >
+                {item.label}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="block">
+        <h3>How not to use it</h3>
+        <p className="note">Six ways to break the mark. Also do not retype the word, swap in a redrawn icon, or crowd the clear space.</p>
+        <div className="misuse-grid">
+          <figure>
+            <div className="misuse stretch">
+              <span className="x">×</span>
+              <img src="/assets/logos/svg/on-light-bg-logo.svg" alt="" />
+            </div>
+            <figcaption>Don’t stretch or squash it.</figcaption>
+          </figure>
+          <figure>
+            <div className="misuse">
+              <span className="x">×</span>
+              <WordmarkMark letter="#3d6fd6" dot="#e0b000" />
+            </div>
+            <figcaption>Don’t use colours outside the palette.</figcaption>
+          </figure>
+          <figure>
+            <div className="misuse" style={{ background: '#CF693D' }}>
+              <span className="x" style={{ color: '#F5F0E8' }}>×</span>
+              <img src="/assets/logos/svg/on-light-bg-logo.svg" alt="" />
+            </div>
+            <figcaption>Don’t put the cream-ground file on terracotta.</figcaption>
+          </figure>
+          <figure>
+            <div className="misuse tilt">
+              <span className="x">×</span>
+              <img src="/assets/logos/svg/on-light-bg-logo.svg" alt="" />
+            </div>
+            <figcaption>Don’t rotate or tilt it.</figcaption>
+          </figure>
+          <figure>
+            <div className="misuse outline-mark">
+              <span className="x">×</span>
+              <WordmarkMark letter="#CF693D" dot="#1C1714" />
+            </div>
+            <figcaption>Don’t outline it or add effects.</figcaption>
+          </figure>
+          <figure>
+            <div className="misuse" style={{ background: '#CA4C16' }}>
+              <span className="x" style={{ color: '#F5F0E8' }}>×</span>
+              <WordmarkMark letter="#FFFFFF" dot="#FFFFFF" />
+            </div>
+            <figcaption>Don’t sit it on orange or green. Those colours are for buttons.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function ColourSection() {
+  const [copied, setCopied] = useState('')
+  const [fg, setFg] = useState('#1C1714')
+  const [bg, setBg] = useState('#F5F0E8')
+  const live = contrastRatio(fg, bg)
+  const liveLabel = live >= 4.5 ? 'AA text' : live >= 3 ? 'Large text only' : 'Fails AA'
+
+  async function onCopy(hex: string, rgb: string) {
+    await copyText(`${hex} · RGB ${rgb}`)
+    setCopied(hex)
+    window.setTimeout(() => setCopied(''), 1400)
+  }
+
+  return (
+    <section className="section dark" id="colour">
+      <Chapter
+        num="03"
+        title="Colour"
+        lede="Three primaries carry the brand. Three secondaries do quiet jobs: a plain ground, and call-to-action buttons. CMYK and Pantone values are still pending print calibration. Use HEX and RGB until then."
+      />
+
+      {(['Primary', 'Secondary'] as const).map((group) => (
+        <div className="block" key={group}>
+          <h3>{group}</h3>
+          <div className="swatch-grid">
+            {COLOURS.filter((colour) => colour.group === group).map((colour) => {
+              const darkChip = ['#1C1714', '#CF693D', '#CA4C16', '#0F602F'].includes(colour.hex)
+              return (
+                <button key={colour.hex} type="button" className="swatch" onClick={() => onCopy(colour.hex, colour.rgb)}>
+                  <div className={`swatch-chip${darkChip ? ' dark' : ''}`} style={{ background: colour.hex }}>
+                    <span>{copied === colour.hex ? 'Copied' : colour.hex}</span>
+                  </div>
+                  <div className="swatch-body">
+                    <strong>{colour.name}</strong>
+                    <span>RGB {colour.rgb}</span>
+                    <span>{colour.role}</span>
+                  </div>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      ))}
+
+      <div className="block">
+        <h3>Contrast, measured</h3>
+        <p className="note">
+          Cream on terracotta passes for large type only. Keep terracotta to headlines and the wordmark. White on the two
+          button colours is the pairing those buttons are built for.
+        </p>
+        <table className="contrast-table">
+          <thead>
+            <tr>
+              <th>Pairing</th>
+              <th>Sample</th>
+              <th>Ratio</th>
+              <th>Use</th>
+            </tr>
+          </thead>
+          <tbody>
+            {PAIRINGS.map((pair) => (
+              <tr key={pair.label}>
+                <td>{pair.label}</td>
+                <td>
+                  <span className="aa" style={{ color: pair.fg, background: pair.bg, padding: '2px 8px' }}>
+                    Aa
+                  </span>
+                </td>
+                <td>{pair.ratio}</td>
+                <td>{pair.verdict}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        <div className="checker">
+          <label>
+            Foreground
+            <input type="color" value={fg} onChange={(event) => setFg(event.target.value.toUpperCase())} />
+          </label>
+          <label>
+            Background
+            <input type="color" value={bg} onChange={(event) => setBg(event.target.value.toUpperCase())} />
+          </label>
+        </div>
+        <div className="panel" style={{ marginTop: 16, background: bg, color: fg }}>
+          <p className="poppins" style={{ fontSize: 28 }}>
+            Aa ravex.
+          </p>
+          <p style={{ marginTop: 8 }}>
+            Live ratio {live.toFixed(1)}:1. {liveLabel}.
+          </p>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function TypographySection() {
+  const [text, setText] = useState('Less admin. More growth.')
+  const [role, setRole] = useState<'heading' | 'body' | 'label'>('heading')
+  const [weight, setWeight] = useState(600)
+  const [size, setSize] = useState(48)
+  const [tracking, setTracking] = useState(-50)
+  const [leading, setLeading] = useState<(typeof LEADING)[number]['pt']>(25)
+
+  const trackingRange = role === 'heading' ? { min: -70, max: -50 } : role === 'body' ? { min: -30, max: -20 } : { min: 100, max: 140 }
+  const weights = role === 'heading' ? [700, 600, 500] : role === 'body' ? [500, 400] : [600]
+  const family = role === 'body' || role === 'label' ? '"DM Sans", sans-serif' : '"Poppins", sans-serif'
+  const poppinsTooSmall = role === 'heading' && size < 15
+
+  function changeRole(next: 'heading' | 'body' | 'label') {
+    setRole(next)
+    setTracking(next === 'heading' ? -50 : next === 'body' ? -25 : 120)
+    setWeight(next === 'heading' ? 600 : next === 'body' ? 500 : 600)
+    setSize(next === 'heading' ? 48 : next === 'body' ? 18 : 15)
+  }
+
+  const leadingChoice = LEADING.find((item) => item.pt === leading) ?? LEADING[1]
+
+  return (
+    <section className="section" id="typography">
+      <Chapter
+        num="04"
+        title="Typography"
+        lede="Poppins speaks. DM Sans explains. Never set Poppins below 15 px, even for a heading. Body copy stays in DM Sans Regular or Medium. Bold DM Sans is not a body weight."
+      />
+
+      <div className="block specimen">
+        <h3>Live specimen</h3>
+        <div className="controls">
+          <label>
+            Text
+            <input type="text" value={text} onChange={(event) => setText(event.target.value)} />
+          </label>
+          <div className="control-group">
+            <span>Role</span>
+            <div className="segmented" role="group" aria-label="Type role">
+              {(
+                [
+                  ['heading', 'Heading'],
+                  ['body', 'Body'],
+                  ['label', 'Label'],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  className="segment"
+                  aria-pressed={role === id}
+                  onClick={() => changeRole(id)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="control-group">
+            <span>Weight</span>
+            <div className="segmented" role="group" aria-label="Weight">
+              {weights.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  className="segment"
+                  aria-pressed={weight === item}
+                  onClick={() => setWeight(item)}
+                >
+                  {item === 700 ? 'Bold' : item === 600 ? 'SemiBold' : item === 500 ? 'Medium' : 'Regular'}
+                </button>
+              ))}
+            </div>
+          </div>
+          <label>
+            Size {size}px
+            <input type="range" min={12} max={84} value={size} onChange={(event) => setSize(Number(event.target.value))} />
+          </label>
+        </div>
+        <label className="tracking-control">
+          Tracking {tracking}
+          <input
+            type="range"
+            min={trackingRange.min}
+            max={trackingRange.max}
+            value={tracking}
+            onChange={(event) => setTracking(Number(event.target.value))}
+          />
+        </label>
+        <div
+          className="specimen-preview"
+          style={{
+            fontFamily: family,
+            fontWeight: weight,
+            fontSize: size,
+            letterSpacing: `${tracking / 1000}em`,
+            textTransform: role === 'label' ? 'uppercase' : 'none',
+            lineHeight: role === 'heading' ? 1.05 : 1.4,
+          }}
+        >
+          {text || ' '}
+        </div>
+        <p className={`rule-flag${poppinsTooSmall ? ' bad' : ''}`}>
+          {poppinsTooSmall
+            ? 'Poppins is below 15 px. Raise the size. The brand does not set Poppins smaller than that.'
+            : 'Within the Ravex type rules for this role.'}
+        </p>
+      </div>
+
+      <div className="block">
+        <h3>Leading at 18 pt</h3>
+        <p className="note">
+          At 18 pt, 25 pt and 30 pt leading are comfortable. 20 pt is too tight. 40 pt is too loose.
+        </p>
+        <div className="toolbar">
+          {LEADING.map((item) => (
+            <button
+              key={item.pt}
+              type="button"
+              className="choice"
+              aria-pressed={leading === item.pt}
+              onClick={() => setLeading(item.pt)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+        <p className="lead-sample" style={{ lineHeight: `${leading}pt` }}>
+          {SAMPLE}
+        </p>
+        <p className="status-line">{leadingChoice.status}</p>
+      </div>
+
+      <div className="block">
+        <h3>Text blocks and rag</h3>
+        <div className="compare">
+          <div className="panel">
+            <p className="meta-label">Accepted</p>
+            <p className="rag-accepted">
+              This is accepted body text. Each line ends close to the one above it, so the block keeps an even edge that
+              reads as neat and steady.
+            </p>
+          </div>
+          <div className="panel">
+            <p className="meta-label">Unaccepted</p>
+            <p className="rag-bad">
+              <span>This is not accepted.</span>
+              <span>The lines of words move past the first line, then pull back in,</span>
+              <span>then reach out again so the edge looks untidy.</span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div className="block">
+        <h3>Text flux</h3>
+        <p className="note">Scale text boxes so body copy is not ragged, and so uneven gaps do not open between words.</p>
+        <div className="compare">
+          <div className="panel">
+            <p className="meta-label">Accepted</p>
+            <p>{SAMPLE}</p>
+          </div>
+          <div className="panel">
+            <p className="meta-label">Unaccepted</p>
+            <p className="flux-bad">{SAMPLE}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function PatternGrid({ fine, light }: { fine: boolean; light: boolean }) {
+  const step = fine ? 36 : 72
+  const stroke = light ? 'rgba(245,240,232,0.16)' : 'rgba(28,23,20,0.12)'
+  const lines = []
+  for (let x = 0; x <= 1200; x += step) {
+    lines.push(<line key={`v-${x}`} x1={x} y1="0" x2={x} y2="640" stroke={stroke} strokeWidth="1" />)
+  }
+  for (let y = 0; y <= 640; y += step) {
+    lines.push(<line key={`h-${y}`} x1="0" y1={y} x2="1200" y2={y} stroke={stroke} strokeWidth="1" />)
+  }
+  return (
+    <svg className="pattern-grid" viewBox="0 0 1200 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      {lines}
+    </svg>
+  )
+}
+
+function PatternsSection() {
+  const [ground, setGround] = useState<'cream' | 'offwhite' | 'chocolate'>('cream')
+  const background = ground === 'cream' ? '#F5F0E8' : ground === 'offwhite' ? '#F8F7F5' : '#1C1714'
+  const ink = ground === 'chocolate' ? 'rgba(245,240,232,0.86)' : 'rgba(28,23,20,0.72)'
+
+  return (
+    <section className="section" id="patterns">
+      <Chapter
+        num="05"
+        title="Brand Patterns"
+        lede="The draft guideline sets two patterns. The primary pattern is a quiet grid with terracotta corners, used behind a short heading. The secondary pattern is a finer grid, and a lockup when Ravex sits beside another name."
+      />
+
+      <div className="toolbar">
+        <button className="choice" type="button" aria-pressed={ground === 'cream'} onClick={() => setGround('cream')}>
+          Cream
+        </button>
+        <button className="choice" type="button" aria-pressed={ground === 'offwhite'} onClick={() => setGround('offwhite')}>
+          Off-white
+        </button>
+        <button className="choice" type="button" aria-pressed={ground === 'chocolate'} onClick={() => setGround('chocolate')}>
+          Chocolate
+        </button>
+      </div>
+
+      <div className="block">
+        <h3>Primary brand pattern</h3>
+        <p className="note">
+          A light construction grid, a single frame, and four terracotta squares at the corners. Keep the heading short.
+          The pattern supports the words. It does not replace the wordmark.
+        </p>
+        <div className="pattern-stage" style={{ background }}>
+          <PatternGrid fine={false} light={ground === 'chocolate'} />
+          <div className="pattern-frame" style={{ borderColor: ground === 'chocolate' ? 'rgba(245,240,232,0.22)' : undefined }}>
+            <span className="corner tl" />
+            <span className="corner tr" />
+            <span className="corner bl" />
+            <span className="corner br" />
+          </div>
+          <div className="pattern-copy">
+            <h3 style={{ color: ink }}>Sample heading text</h3>
+            <p style={{ color: ink }}>Sample heading text used with this primary pattern</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="block">
+        <h3>Secondary brand pattern</h3>
+        <p className="note">A closer grid for fields that need more structure, such as diagrams, tables of steps, or a quiet backdrop.</p>
+        <div className="pattern-stage" style={{ background }}>
+          <PatternGrid fine light={ground === 'chocolate'} />
+        </div>
+      </div>
+
+      <div className="block">
+        <h3>Secondary lockup</h3>
+        <p className="note">
+          When Ravex sits with another name, keep the master wordmark on cream and set the partner name in Poppins on
+          chocolate. Do not redraw either side.
+        </p>
+        <div className="lockup">
+          <div className="left">
+            <img src="/assets/logos/svg/on-light-bg-logo.svg" alt="ravex." />
+          </div>
+          <div className="right">acadamy</div>
+        </div>
+        <p className="caption" style={{ marginTop: 10 }}>
+          From the draft guideline lockup. The partner spelling is shown as drawn there.
+        </p>
+      </div>
+    </section>
+  )
+}
+
+function LayoutSection() {
+  const [formatId, setFormatId] = useState<(typeof FORMATS)[number]['id']>('square')
+  const format = FORMATS.find((item) => item.id === formatId) ?? FORMATS[0]
+
+  return (
+    <section className="section" id="layout">
+      <Chapter
+        num="06"
+        title="Layout"
+        lede="One layout, every format. Wordmark top left, website pill top right, a terracotta headline of two lines or fewer, one call to action, and the contact pills at the foot."
+      />
+
+      <div className="toolbar">
+        {FORMATS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            className="choice"
+            aria-pressed={formatId === item.id}
+            onClick={() => setFormatId(item.id)}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="format-stage">
+        <article
+          className={`layout-card${format.web ? ' web' : ''}`}
+          style={{ width: format.width, height: format.height, aspectRatio: `${format.width} / ${format.height}` }}
+        >
+          <div className="layout-top">
+            <img src="/assets/logos/svg/on-light-bg-logo.svg" alt="ravex." />
+            <span className="site-pill">WWW.RAVEXCONSULT.ORG</span>
+          </div>
+          <div>
+            <h3>
+              {format.web ? (
+                'Put AI to work.'
+              ) : (
+                <>
+                  Less admin.
+                  <br />
+                  More growth.
+                </>
+              )}
+            </h3>
+            <p className="support">Clean up repetitive work, and keep the next step obvious.</p>
+            <button className="cta orange" type="button">
+              Book a call
+            </button>
+          </div>
+          <div className="layout-foot">
+            <span className="contact-pill">WWW.RAVEXCONSULT.ORG</span>
+            <span className="contact-pill">Accra</span>
+          </div>
+        </article>
+      </div>
+      <p className="caption" style={{ marginTop: 10 }}>
+        Margins sit near 7% of the width. The website button is the one burnt-orange action on this screen.
+      </p>
+    </section>
+  )
+}
+
+const APPLICATIONS = [
+  {
+    src: '/assets/mockups/signboard.jpg',
+    alt: 'Chocolate Ravex fascia on an Accra street building',
+    caption: 'Osu signboard. Cream wordmark and terracotta stop on a chocolate fascia above the studio glass.',
+    wide: true,
+  },
+  {
+    src: '/assets/mockups/entrance.jpg',
+    alt: 'Fluted glass studio door with the Ravex wordmark',
+    caption: 'Studio entrance. Chocolate wordmark and terracotta stop on fluted glass, set in poured concrete.',
+  },
+  {
+    src: '/assets/mockups/banner.jpg',
+    alt: 'Chocolate canvas Ravex banner on a sandstone wall',
+    caption: 'Architectural banner. Heavy chocolate canvas on brushed-steel brackets. Cream letters read upward.',
+  },
+  {
+    src: '/assets/mockups/posters.jpg',
+    alt: 'Three Ravex wheatpaste posters on an ochre wall',
+    caption: 'Street posters. Cream, chocolate, and terracotta wheatpaste on a weathered ochre wall in Accra light.',
+    wide: true,
+  },
+  {
+    src: '/assets/mockups/plaque.jpg',
+    alt: 'Chocolate Ravex reception plaque on a plaster wall',
+    caption: 'Reception plaque. Chocolate plate, cream wordmark, terracotta stop, brass pins on plaster.',
+    wide: true,
+  },
+  {
+    src: '/assets/mockups/plinth.jpg',
+    alt: 'Cream cast-stone monolith with the Ravex wordmark',
+    caption: 'Cast-stone monolith. Terracotta wordmark and chocolate stop on cream stone, copper plinth.',
+  },
+  {
+    src: '/assets/mockups/toolchest.jpg',
+    alt: 'Chocolate rolling tool chest with the Ravex wordmark',
+    caption: 'Workshop chest. Cream wordmark and terracotta stop on a chocolate rolling cabinet.',
+  },
+  {
+    src: '/assets/mockups/keycap.jpg',
+    alt: 'Cream R. keycap on a chocolate mechanical switch',
+    caption: 'Tactile key. Cream R. keycap on a copper-chamfered chocolate switch, resting on sunlit travertine.',
+  },
+  {
+    src: '/assets/mockups/core.jpg',
+    alt: 'Chocolate core block with the Ravex wordmark',
+    caption: 'Core block. Cream wordmark on a chocolate cube, travertine base with a copper inlay.',
+  },
+  {
+    src: '/assets/mockups/dial.jpg',
+    alt: 'Chocolate and copper desk dial with the Ravex wordmark',
+    caption: 'Desk dial. Cream wordmark on chocolate, copper knurl, held against open sky.',
+  },
+  {
+    src: '/assets/mockups/token.jpg',
+    alt: 'Chocolate hardware token with the Ravex wordmark',
+    caption: 'Hardware token. Cream wordmark on a chocolate face with a copper edge.',
+  },
+  {
+    src: '/assets/mockups/chip-wide.jpg',
+    alt: 'Hands holding a Ravex R. silicon chip against the sky',
+    caption: 'Silicon chip. R. mark on a cream die, held to the sky.',
+    wide: true,
+  },
+  {
+    src: '/assets/mockups/chip-close.jpg',
+    alt: 'Close view of a cream silicon die with the R. mark',
+    caption: 'Silicon close. Chocolate R. and terracotta stop on a cream die with copper traces.',
+  },
+  {
+    src: '/assets/mockups/tote.jpg',
+    alt: 'Cream canvas tote with the Ravex wordmark',
+    caption: 'Canvas tote. Terracotta wordmark and chocolate stop on cream cloth.',
+  },
+] as const
+
+function InUseSection() {
+  const [polo, setPolo] = useState<'cream' | 'solid'>('cream')
+
+  return (
+    <section className="section" id="in-use">
+      <Chapter
+        num="07"
+        title="In Use"
+        lede="Photographed applications of the wordmark and the R. icon. Each ground takes the master file that belongs on it."
+      />
+
+      <div className="mock-gallery">
+        {APPLICATIONS.map((item) => (
+          <figure className={`mock${'wide' in item ? ' span-2' : ''}`} key={item.src}>
+            <img src={item.src} alt={item.alt} loading="lazy" />
+            <figcaption>{item.caption}</figcaption>
+          </figure>
+        ))}
+      </div>
+
+      <div className="block">
+        <h3>Digital marks</h3>
+        <p className="note">
+          When the wordmark cannot fit, the R. icon carries the brand. These are the compact applications: a browser
+          favicon, an app icon, and a circular avatar.
+        </p>
+        <div className="digital-row">
+          <figure className="digital-card">
+            <div className="browser-chrome">
+              <div className="browser-tab">
+                <img src="/assets/icons/svg/icon-on-light-bg.svg" alt="" />
+                <span>Ravex Consult</span>
+              </div>
+              <div className="browser-body">WWW.RAVEXCONSULT.ORG</div>
+            </div>
+            <figcaption>Browser favicon. R. icon on the light ground.</figcaption>
+          </figure>
+          <figure className="digital-card compact">
+            <div className="app-icon">
+              <img src="/assets/icons/svg/icon-on-charcoal.svg" alt="Ravex app icon" />
+            </div>
+            <figcaption>App icon. R. on chocolate, icon on charcoal.</figcaption>
+          </figure>
+          <figure className="digital-card compact">
+            <div className="avatar">
+              <img src="/assets/icons/svg/icon-on-light-bg.svg" alt="Ravex avatar" />
+            </div>
+            <figcaption>Circular avatar. R. on cream, with clear space inside the circle.</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div className="block">
+        <h3>Team apparel</h3>
+        <p className="note">
+          Dark garments take the light wordmark. These two polo studies are the apparel references for this edition.
+        </p>
+        <div className="toolbar">
+          <button className="choice" type="button" aria-pressed={polo === 'cream'} onClick={() => setPolo('cream')}>
+            Chocolate and cream
+          </button>
+          <button className="choice" type="button" aria-pressed={polo === 'solid'} onClick={() => setPolo('solid')}>
+            Solid chocolate
+          </button>
+        </div>
+        <figure className="mock">
+          <img
+            src={polo === 'cream' ? '/assets/mockups/polo-chocolate-cream.png' : '/assets/mockups/polo-chocolate-solid.png'}
+            alt={polo === 'cream' ? 'Chocolate and cream Ravex polo, front and back' : 'Solid chocolate Ravex polo, front and back'}
+          />
+          <figcaption>
+            {polo === 'cream'
+              ? 'Chocolate and cream polo study. Light chest mark on the chocolate body. Cream back panel with the line Build with AI.'
+              : 'Solid chocolate polo study. Light chest mark on chocolate, front and back.'}
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+  )
+}
+
+const VIDEO_FRAMES = [
+  {
+    src: '/assets/video/frame-01-opening.jpg',
+    alt: 'Opening frame of the Ravex vertical film, with the logo, hook card, and character',
+    caption: '0:01 Hook. Logo at the top. The white card carries ‘DM FOR PRICE’ LOST THE SALE., with SALE. in terracotta.',
+  },
+  {
+    src: '/assets/video/frame-02-problem.jpg',
+    alt: 'Problem frame with a 40 MIN · NO PRICE badge and slow chat bubbles',
+    caption: '0:26 Problem. The 40 MIN · NO PRICE badge sits above the head. Chat waits on both sides of the face.',
+  },
+  {
+    src: '/assets/video/frame-03-services.jpg',
+    alt: 'Solution frame with three stacked service cards',
+    caption: '0:42 Solution. Three stacked cards: prices on every post, WhatsApp catalogue, and AI that answers how much.',
+  },
+  {
+    src: '/assets/video/frame-04-ai-reply.jpg',
+    alt: 'AI demo frame with a RAVEX AI REPLIES card and an instant price answer',
+    caption: '0:47 AI reply. The question lands, then the instant answer: GHS 400, sizes 37 to 41.',
+  },
+  {
+    src: '/assets/video/frame-05-cta.jpg',
+    alt: 'Closing frame with the price question and a terracotta TELL ME BELOW button',
+    caption: '0:51 Call to action. The question card, the terracotta button, and the subtitle stay above the bottom controls.',
+  },
+] as const
+
+const FRAME_ZONES = [
+  {
+    id: 'logo',
+    num: '01',
+    title: 'Logo zone',
+    copy: 'The wordmark sits centered in the top safe margin, clear of the hook card.',
+  },
+  {
+    id: 'hook',
+    num: '02',
+    title: 'Hook card',
+    copy: 'The opening line sits in the upper third, above the head, so the face stays readable.',
+  },
+  {
+    id: 'character',
+    num: '03',
+    title: 'Character',
+    copy: 'Chest-up, anchored in the middle of the frame. Eyes meet the camera.',
+  },
+  {
+    id: 'rail',
+    num: '04',
+    title: 'Callout and chat rail',
+    copy: 'Badges and chat sit on the open side, below the chin. Later frames use this rail for the wait and the reply.',
+  },
+  {
+    id: 'safe',
+    num: '05',
+    title: 'Subtitles and CTA',
+    copy: 'Subtitles and the button stay clear of the bottom 18%, where app controls sit.',
+  },
+] as const
+
+function VideoSection() {
+  const [beat, setBeat] = useState(0)
+  const [step, setStep] = useState(0)
+  const [zone, setZone] = useState<(typeof FRAME_ZONES)[number]['id']>('logo')
+
+  useEffect(() => {
+    if (beat >= 3) return
+    const timer = window.setTimeout(() => setBeat((value) => value + 1), 400)
+    return () => window.clearTimeout(timer)
+  }, [beat])
+
+  useEffect(() => {
+    if (step >= 4) return
+    const timer = window.setTimeout(() => setStep((value) => value + 1), 320)
+    return () => window.clearTimeout(timer)
+  }, [step])
+
+  return (
+    <section className="section" id="video">
+      <Chapter
+        num="08"
+        title="Video"
+        lede="Problem first, Ravex last. Quick and calm. Ease-out moves of 200 to 400 ms. Words build line by line."
+      />
+
+      <div className="block">
+        <h3>‘DM FOR PRICE’ LOST THE SALE.</h3>
+        <p className="note">
+          Five stills from the vertical sample. The film opens on the hook, names the wait, shows the fix, then asks the
+          viewer to answer.
+        </p>
+        <div className="frame-strip">
+          {VIDEO_FRAMES.map((frame) => (
+            <figure className="frame-card" key={frame.src}>
+              <img
+                src={frame.src}
+                alt={frame.alt}
+                width={576}
+                height={1024}
+                loading={frame.src.endsWith('frame-01-opening.jpg') ? 'eager' : 'lazy'}
+              />
+              <figcaption>{frame.caption}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+
+      <div className="block">
+        <h3>Where everything sits</h3>
+        <p className="note">
+          The opening frame sets the five zones. Later frames reuse the same logo, character, rail, and bottom safe area.
+        </p>
+        <div className="stage-map">
+          <figure className={`stage-frame zone-${zone}`}>
+            <img
+              src="/assets/video/frame-01-opening.jpg"
+              alt="Opening frame annotated with logo, hook, character, rail, and bottom safe zones"
+              width={576}
+              height={1024}
+            />
+            <span className="zone-mark mark-logo" aria-hidden="true">
+              01
+            </span>
+            <span className="zone-mark mark-hook" aria-hidden="true">
+              02
+            </span>
+            <span className="zone-mark mark-character" aria-hidden="true">
+              03
+            </span>
+            <span className="zone-mark mark-rail" aria-hidden="true">
+              04
+            </span>
+            <span className="zone-safe" aria-hidden="true">
+              <span>05 · Bottom 18%</span>
+            </span>
+          </figure>
+          <ol className="zone-list">
+            {FRAME_ZONES.map((item) => (
+              <li key={item.id}>
+                <button
+                  className="zone-btn"
+                  type="button"
+                  aria-pressed={zone === item.id}
+                  onClick={() => setZone(item.id)}
+                >
+                  <span className="zone-num">{item.num}</span>
+                  <span>
+                    <strong>{item.title}</strong>
+                    <span className="note">{item.copy}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+
+      <div className="block">
+        <h3>Four beats, shown in three frames</h3>
+        <div className="toolbar">
+          <button className="quiet-btn" type="button" onClick={() => setBeat(0)}>
+            Replay timeline
+          </button>
+          <span className="note">{beat === 0 ? '0 ms' : beat === 1 ? '200 ms' : beat === 2 ? '400 ms' : 'Hold'}</span>
+        </div>
+        <div className="timeline">
+          <div className="beat">
+            <p className="caption">0 ms</p>
+            <h3 className={`beat-line${beat >= 1 ? ' show' : ''}`}>Less</h3>
+          </div>
+          <div className="beat">
+            <p className="caption">200 ms</p>
+            <h3 className={`beat-line${beat >= 2 ? ' show' : ''}`}>Less admin.</h3>
+          </div>
+          <div className="beat">
+            <p className="caption">400 ms</p>
+            <div>
+              <h3 className={`beat-line${beat >= 3 ? ' show' : ''}`}>
+                Less admin.
+                <br />
+                More growth.
+              </h3>
+              <div className={`arrow-tile beat-line${beat >= 3 ? ' show' : ''}`} style={{ marginTop: 16 }} aria-hidden="true">
+                →
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="block">
+        <h3>Prompt to workflow</h3>
+        <p className="note">A sentence becomes a live workflow. This is the clearest way to show AI automation.</p>
+        <div className="workflow">
+          <div className="prompt-card">
+            <strong>Prompt</strong>
+            <p>
+              “When a customer messages after hours, answer their question, book a visit and tell me in the morning.”
+            </p>
+          </div>
+          <div className="arrow-tile" aria-hidden="true">
+            →
+          </div>
+          <div>
+            {(
+              [
+                ['01 Trigger', 'New WhatsApp message, 6 PM to 8 AM', false],
+                ['02 AI reply', 'Answers from your price list and FAQs', true],
+                ['03 Book', 'Offers open slots and adds the visit', false],
+                ['04 Morning note', 'One summary to the owner at 8 AM', false],
+              ] as const
+            ).map((item, index) => (
+              <div key={item[0]} className={`step-card reveal${step > index ? ' in' : ''}${item[2] ? ' ai' : ''}`}>
+                <strong>{item[0]}</strong>
+                <p>{item[1]}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="toolbar">
+          <button className="quiet-btn" type="button" onClick={() => setStep(0)}>
+            Replay workflow
+          </button>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function ChecklistSection() {
+  const [checked, setChecked] = useState<boolean[]>(() => CHECKS.map(() => false))
+  const done = checked.filter(Boolean).length
+
+  const downloadGroups = useMemo(
+    () => [
+      {
+        title: 'Manual',
+        items: [
+          { label: 'Brand kit', href: '/assets/kit/ravex-brand-kit.zip' },
+          { label: 'Edition 04 PDF', href: '/assets/manual/ravex-brand-manual-edition-04.pdf' },
+        ],
+      },
+      {
+        title: 'Wordmark',
+        items: [
+          { label: 'On light, SVG', href: '/assets/logos/svg/on-light-bg-logo.svg', preview: '/assets/logos/svg/on-light-bg-logo.svg', ground: '#F5F0E8' },
+          { label: 'On terracotta, SVG', href: '/assets/logos/svg/on-teal-logo.svg', preview: '/assets/logos/svg/on-teal-logo.svg', ground: '#CF693D' },
+          { label: 'On chocolate, SVG', href: '/assets/logos/svg/on-charcoal-logo.svg', preview: '/assets/logos/svg/on-charcoal-logo.svg', ground: '#1C1714' },
+          { label: 'On black, SVG', href: '/assets/logos/svg/on-black-logo.svg', preview: '/assets/logos/svg/on-black-logo.svg', ground: '#000000' },
+          { label: 'On white, SVG', href: '/assets/logos/svg/on-white-logo.svg', preview: '/assets/logos/svg/on-white-logo.svg', ground: '#FFFFFF' },
+          { label: 'On light, PNG', href: '/assets/logos/png/on-light-bg-logo.png', preview: '/assets/logos/png/on-light-bg-logo.png', ground: '#F5F0E8' },
+          { label: 'On terracotta, PNG', href: '/assets/logos/png/on-teal-logo.png', preview: '/assets/logos/png/on-teal-logo.png', ground: '#CF693D' },
+          { label: 'On chocolate, PNG', href: '/assets/logos/png/on-charcoal-logo.png', preview: '/assets/logos/png/on-charcoal-logo.png', ground: '#1C1714' },
+          { label: 'On black, PNG', href: '/assets/logos/png/on-black-logo.png', preview: '/assets/logos/png/on-black-logo.png', ground: '#000000' },
+          { label: 'On white, PNG', href: '/assets/logos/png/on-white-logo.png', preview: '/assets/logos/png/on-white-logo.png', ground: '#FFFFFF' },
+        ],
+      },
+      {
+        title: 'Icon',
+        items: [
+          { label: 'On light', href: '/assets/icons/svg/icon-on-light-bg.svg', preview: '/assets/icons/svg/icon-on-light-bg.svg', ground: '#F5F0E8' },
+          { label: 'On terracotta', href: '/assets/icons/svg/icon-on-teal.svg', preview: '/assets/icons/svg/icon-on-teal.svg', ground: '#CF693D' },
+          { label: 'On chocolate', href: '/assets/icons/svg/icon-on-charcoal.svg', preview: '/assets/icons/svg/icon-on-charcoal.svg', ground: '#1C1714' },
+          { label: 'On black', href: '/assets/icons/svg/icon-on-black.svg', preview: '/assets/icons/svg/icon-on-black.svg', ground: '#000000' },
+          { label: 'On white', href: '/assets/icons/svg/icon-on-white.svg', preview: '/assets/icons/svg/icon-on-white.svg', ground: '#FFFFFF' },
+        ],
+      },
+      {
+        title: 'Colour',
+        items: [
+          { label: 'Cream', href: '/assets/colours/primary-cream.png', ground: '#F5F0E8' },
+          { label: 'Chocolate', href: '/assets/colours/primary-chocolate.png', ground: '#1C1714' },
+          { label: 'Terracotta', href: '/assets/colours/primary-terracotta.png', ground: '#CF693D' },
+          { label: 'Off-white', href: '/assets/colours/secondary-offwhite.png', ground: '#F8F7F5' },
+          { label: 'Burnt orange', href: '/assets/colours/secondary-burnt-orange.png', ground: '#CA4C16' },
+          { label: 'Dark green', href: '/assets/colours/secondary-dark-green.png', ground: '#0F602F' },
+        ],
+      },
+    ],
+    [],
+  )
+
+  return (
+    <section className="section" id="checklist">
+      <Chapter
+        num="09"
+        title="Checklist"
+        lede="Seven checks before anything goes out. Then the master files, colour swatches, and the Edition 04 PDF."
+      />
+
+      <div className="block">
+        <h3>Seven checks before anything goes out</h3>
+        <p className="note">
+          {done} of 7 checked.
+        </p>
+        <ul className="check-list">
+          {CHECKS.map((item, index) => (
+            <li key={item}>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={checked[index]}
+                  onChange={() =>
+                    setChecked((current) => current.map((value, itemIndex) => (itemIndex === index ? !value : value)))
+                  }
+                />
+                <span>
+                  {String(index + 1).padStart(2, '0')} {item}
+                </span>
+              </label>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="block" id="downloads">
+        <h3>Downloads</h3>
+        <p className="note">Master files from the brand kit, the colour swatches, and the Edition 04 PDF.</p>
+        {downloadGroups.map((group) => (
+          <div className="download-group" key={group.title}>
+            <h3>{group.title}</h3>
+            <div className="download-grid">
+              {group.items.map((item) => (
+                <a className="download-card" key={item.href} href={item.href} download>
+                  {'preview' in item ? (
+                    <span className="download-preview" style={{ background: item.ground }}>
+                      <img src={item.preview} alt="" />
+                    </span>
+                  ) : 'ground' in item ? (
+                    <span className="download-preview colour" style={{ background: item.ground }} />
+                  ) : (
+                    <span className="download-preview file">{group.title}</span>
+                  )}
+                  <span>{item.label}</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}

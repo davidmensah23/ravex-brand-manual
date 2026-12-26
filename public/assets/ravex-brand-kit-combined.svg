@@ -1,0 +1,183 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1240" width="1600" height="1240">
+  <title>RAVEX Brand Assets — Complete Interactive SVG Kit</title>
+  <rect id="artboard-bg" x="0" y="0" width="1600" height="1240" fill="#F5F0E8"/>
+
+  <!-- Header -->
+  <g id="header">
+    <text x="64" y="68" font-family="Poppins, sans-serif" font-size="22" font-weight="700" letter-spacing="3" fill="#1C1714">RAVEX BRAND ASSETS</text>
+    <text x="64" y="96" font-family="DM Sans, sans-serif" font-size="14" fill="#6E6259">Wordmarks, R. Icons, Brand Colours &amp; Typography — Layered &amp; ID-tagged for interactive animation</text>
+    <line x1="64" y1="118" x2="1536" y2="118" stroke="#E2D9CC" stroke-width="1.5"/>
+  </g>
+
+  <!-- Primary Hero Lockup -->
+  <g id="hero-lockup">
+    <rect id="hero-card" x="64" y="138" width="1472" height="260" rx="20" fill="#FFFFFF" stroke="#E2D9CC" stroke-width="1.5"/>
+  <g id="hero-wordmark-full-colour" transform="translate(160.00,170.00) scale(0.553550)">
+    <path id="hero-wordmark-full-colour--letter-r" d="M82.18,51.25v-46H0V330.46H82.18V200.07c0-30.17,3.07-47.53,12.71-62.53,37.27-58,110.75-54.65,110.75-54.65V.6C168.34.6,111,10.34,82.18,51.25Z" fill="#cf693d"/>
+    <path id="hero-wordmark-full-colour--letter-a" d="M472,5.28V51.65q-16.45-22.35-43.75-37T364.59,0q-41.71,0-75.44,20.54t-53.42,58.7q-19.64,38.13-19.68,87.46,0,49.85,19.68,88.31t53.42,59.6q33.72,21.13,74.81,21.14,36.44,0,64.3-15T472,282.92v47.54h82.72V5.28ZM460.23,219.21q-11.73,21.47-31.7,32.87a84.55,84.55,0,0,1-42.85,11.47,80.64,80.64,0,0,1-41.95-11.74Q324.09,240,312,218T300,166.7c0-19.6,4-36.48,12.06-50.8s18.51-25.15,31.38-32.55A83.06,83.06,0,0,1,385.68,72.2a84.5,84.5,0,0,1,42.85,11.42q20,11.44,31.7,32.87T472,167.87Q472,197.81,460.23,219.21Z" fill="#cf693d"/>
+    <path id="hero-wordmark-full-colour--letter-v" d="M828.07,5.28,745.9,254.74,663.72,5.28h-88L695.42,330.46H795.2L915.53,5.28Z" fill="#cf693d"/>
+    <polygon id="hero-wordmark-full-colour--letter-x" points="1519.45 5.65 1435.44 5.65 1368.86 105.77 1302.3 5.65 1218.29 5.65 1326.86 168.94 1219.5 330.41 1303.53 330.41 1368.88 232.12 1434.23 330.41 1518.24 330.41 1410.89 168.94 1519.45 5.65" fill="#cf693d"/>
+    <path id="hero-wordmark-full-colour--letter-e" d="M1225.66,126.47a159.43,159.43,0,0,0-17.34-49.89A140.5,140.5,0,0,0,1151.39,20q-36.71-20-83.08-20-48.09,0-85.11,20.54t-57.52,58.7q-20.52,38.13-20.55,88.63,0,49.84,20.86,88t58.11,59q37.26,20.85,84.21,20.86,58.11,0,98-30.26t54-77.16H1131.7q-19.37,39.28-65.15,39.33-31.69,0-53.41-20-16.26-15-22-38.47a111.2,111.2,0,0,1-2.67-16.7H1226.2a191.32,191.32,0,0,0,2.35-31.7A196.47,196.47,0,0,0,1225.66,126.47Zm-211-40.5c13.86-12.33,31-18.47,51.33-18.47q32.31,0,54.59,19.06a63.09,63.09,0,0,1,22,39.91H991.19Q997.35,101.27,1014.63,86Z" fill="#cf693d"/>
+    <circle id="hero-wordmark-full-colour--dot" cx="1601.12" cy="270.34" r="60.88" fill="#1c1714"/>
+  </g>
+  <g id="hero-icon-full-colour" transform="translate(1210.00,175.00) scale(2.777778)">
+    <circle id="hero-icon-full-colour--dot" cx="62.24" cy="55.94" r="9.76" fill="#1c1714"/>
+    <path id="hero-icon-full-colour--letter-r" d="M33.89,65.71H49.14L33.42,39.07q7.44-2,11.2-7.2a19.59,19.59,0,0,0,3.77-11.72A19.8,19.8,0,0,0,45.7,9.93a18.72,18.72,0,0,0-8.05-7.25A28.74,28.74,0,0,0,24.66,0H0V65.71H13.18V40.79h6.6ZM13.18,10.92h11q5.37,0,8,2.49a9.21,9.21,0,0,1,2.64,7,9.64,9.64,0,0,1-2.64,7.2q-2.62,2.6-8,2.59h-11Z" fill="#cf693d"/>
+  </g>
+  </g>
+
+  <!-- Wordmark Variants -->
+  <text x="64" y="442" font-family="Poppins, sans-serif" font-size="14" font-weight="600" letter-spacing="2" fill="#1C1714">WORDMARK VARIANTS</text>
+  <g id="wordmark-variants">
+    <g id="wordmark-full-colour-card">
+      <rect x="64.0" y="460" width="278" height="150" rx="14" fill="#F5F0E8" stroke="#E2D9CC" stroke-width="1.5"/>
+  <g id="wordmark-full-colour" transform="translate(93.00,506.00) scale(0.132371)">
+    <path id="wordmark-full-colour--letter-r" d="M82.18,51.25v-46H0V330.46H82.18V200.07c0-30.17,3.07-47.53,12.71-62.53,37.27-58,110.75-54.65,110.75-54.65V.6C168.34.6,111,10.34,82.18,51.25Z" fill="#cf693d"/>
+    <path id="wordmark-full-colour--letter-a" d="M472,5.28V51.65q-16.45-22.35-43.75-37T364.59,0q-41.71,0-75.44,20.54t-53.42,58.7q-19.64,38.13-19.68,87.46,0,49.85,19.68,88.31t53.42,59.6q33.72,21.13,74.81,21.14,36.44,0,64.3-15T472,282.92v47.54h82.72V5.28ZM460.23,219.21q-11.73,21.47-31.7,32.87a84.55,84.55,0,0,1-42.85,11.47,80.64,80.64,0,0,1-41.95-11.74Q324.09,240,312,218T300,166.7c0-19.6,4-36.48,12.06-50.8s18.51-25.15,31.38-32.55A83.06,83.06,0,0,1,385.68,72.2a84.5,84.5,0,0,1,42.85,11.42q20,11.44,31.7,32.87T472,167.87Q472,197.81,460.23,219.21Z" fill="#cf693d"/>
+    <path id="wordmark-full-colour--letter-v" d="M828.07,5.28,745.9,254.74,663.72,5.28h-88L695.42,330.46H795.2L915.53,5.28Z" fill="#cf693d"/>
+    <polygon id="wordmark-full-colour--letter-x" points="1519.45 5.65 1435.44 5.65 1368.86 105.77 1302.3 5.65 1218.29 5.65 1326.86 168.94 1219.5 330.41 1303.53 330.41 1368.88 232.12 1434.23 330.41 1518.24 330.41 1410.89 168.94 1519.45 5.65" fill="#cf693d"/>
+    <path id="wordmark-full-colour--letter-e" d="M1225.66,126.47a159.43,159.43,0,0,0-17.34-49.89A140.5,140.5,0,0,0,1151.39,20q-36.71-20-83.08-20-48.09,0-85.11,20.54t-57.52,58.7q-20.52,38.13-20.55,88.63,0,49.84,20.86,88t58.11,59q37.26,20.85,84.21,20.86,58.11,0,98-30.26t54-77.16H1131.7q-19.37,39.28-65.15,39.33-31.69,0-53.41-20-16.26-15-22-38.47a111.2,111.2,0,0,1-2.67-16.7H1226.2a191.32,191.32,0,0,0,2.35-31.7A196.47,196.47,0,0,0,1225.66,126.47Zm-211-40.5c13.86-12.33,31-18.47,51.33-18.47q32.31,0,54.59,19.06a63.09,63.09,0,0,1,22,39.91H991.19Q997.35,101.27,1014.63,86Z" fill="#cf693d"/>
+    <circle id="wordmark-full-colour--dot" cx="1601.12" cy="270.34" r="60.88" fill="#1c1714"/>
+  </g>
+      <text x="80.0" y="594" font-family="DM Sans, sans-serif" font-size="12" font-weight="500" fill="#1C1714" opacity="0.75">Full Colour (Cream)</text>
+    </g>
+    <g id="wordmark-on-black-card">
+      <rect x="362.5" y="460" width="278" height="150" rx="14" fill="#000000"/>
+  <g id="wordmark-on-black" transform="translate(391.50,506.00) scale(0.129069)">
+    <path id="wordmark-on-black--letter-r" d="M84.28,52.56V5.42H0v333.5H84.28V205.18c0-30.93,3.15-48.74,13-64.13C135.55,81.55,210.9,85,210.9,85V.62C172.65.62,113.87,10.61,84.28,52.56Z" fill="#fff"/>
+    <path id="wordmark-on-black--letter-a" d="M484.09,5.42V53Q467.2,30.05,439.21,15.05T373.92,0q-42.78,0-77.38,21.07t-54.78,60.2Q221.62,120.38,221.57,171q0,51.14,20.19,90.58t54.78,61.12q34.59,21.68,76.73,21.68,37.38,0,65.94-15.38c19.08-10.23,34-23.15,44.88-38.8v48.76h84.83V5.42ZM472,224.82q-12,22-32.51,33.71a86.72,86.72,0,0,1-43.94,11.76,82.65,82.65,0,0,1-43-12Q332.39,246.16,320,223.61T307.66,171c0-20.09,4.12-37.41,12.36-52.09s19-25.79,32.18-33.39A85.26,85.26,0,0,1,395.55,74a86.58,86.58,0,0,1,43.94,11.72Q460,97.51,472,119.47t12.09,52.7Q484.09,202.86,472,224.82Z" fill="#fff"/>
+    <path id="wordmark-on-black--letter-v" d="M849.26,5.42,765,261.26,680.7,5.42H590.41l122.8,333.5H815.55L939,5.42Z" fill="#fff"/>
+    <polygon id="wordmark-on-black--letter-x" points="1558.32 5.79 1472.16 5.79 1403.88 108.48 1335.62 5.79 1249.46 5.79 1360.8 173.27 1250.69 338.86 1336.88 338.86 1403.9 238.06 1470.92 338.86 1557.09 338.86 1446.98 173.27 1558.32 5.79" fill="#fff"/>
+    <path id="wordmark-on-black--letter-e" d="M1257,129.7a163.68,163.68,0,0,0-17.78-51.16,144.1,144.1,0,0,0-58.4-58.07Q1143.21,0,1095.64,0q-49.32,0-87.29,21.07t-59,60.2q-21,39.11-21.07,90.9,0,51.12,21.39,90.3t59.6,60.47q38.21,21.39,86.36,21.4,59.59,0,100.53-31t55.38-79.14h-90.89q-19.87,40.29-66.83,40.33-32.5,0-54.78-20.46-16.66-15.36-22.55-39.46a115,115,0,0,1-2.73-17.13h243.8a196.19,196.19,0,0,0,2.41-32.51A201.54,201.54,0,0,0,1257,129.7ZM1040.58,88.17c14.22-12.64,31.81-18.94,52.65-18.94q33.13,0,56,19.54a64.76,64.76,0,0,1,22.55,40.93H1016.55Q1022.87,103.87,1040.58,88.17Z" fill="#fff"/>
+    <circle id="wordmark-on-black--dot" cx="1642.09" cy="277.26" r="62.43" fill="#fff"/>
+  </g>
+      <text x="378.5" y="594" font-family="DM Sans, sans-serif" font-size="12" font-weight="500" fill="#FFFFFF" opacity="0.75">On Black</text>
+    </g>
+    <g id="wordmark-on-charcoal-card">
+      <rect x="661.0" y="460" width="278" height="150" rx="14" fill="#1C1714"/>
+  <g id="wordmark-on-charcoal" transform="translate(690.00,506.00) scale(0.125648)">
+    <path id="wordmark-on-charcoal--letter-r" d="M86.57,54V5.57H0V348.15H86.57V210.77c0-31.77,3.25-50.07,13.4-65.87,39.27-61.13,116.67-57.58,116.67-57.58V.64C177.35.64,117,10.9,86.57,54Z" fill="#fff"/>
+    <path id="wordmark-on-charcoal--letter-a" d="M497.27,5.57V54.42q-17.34-23.55-46.1-39T384.1,0q-44,0-79.48,21.64T248.35,83.48q-20.7,40.17-20.74,92.14,0,52.51,20.74,93t56.27,62.79q35.53,22.26,78.82,22.26,38.38,0,67.73-15.79t46.1-39.86v50.09h87.14V5.57ZM484.85,230.94q-12.35,22.62-33.39,34.63a89.07,89.07,0,0,1-45.14,12.08,84.87,84.87,0,0,1-44.19-12.37q-20.7-12.4-33.39-35.58T316,175.62c0-20.65,4.24-38.44,12.71-53.51s19.5-26.5,33.05-34.3a87.54,87.54,0,0,1,44.53-11.75,89.12,89.12,0,0,1,45.14,12q21,12.06,33.39,34.63t12.42,54.14Q497.27,208.39,484.85,230.94Z" fill="#fff"/>
+    <path id="wordmark-on-charcoal--letter-v" d="M872.38,5.57,785.81,268.38,699.24,5.57H606.48L732.63,348.15H837.75L964.52,5.57Z" fill="#fff"/>
+    <polygon id="wordmark-on-charcoal--letter-x" points="1600.76 5.95 1512.25 5.95 1442.11 111.43 1371.98 5.95 1283.48 5.95 1397.85 177.98 1284.75 348.09 1373.28 348.09 1442.13 244.54 1510.98 348.09 1599.48 348.09 1486.38 177.98 1600.76 5.95" fill="#fff"/>
+    <path id="wordmark-on-charcoal--letter-e" d="M1291.25,133.24A168.13,168.13,0,0,0,1273,80.67,148.16,148.16,0,0,0,1213,21q-38.67-21-87.53-21-50.65,0-89.66,21.64t-60.6,61.84q-21.62,40.17-21.64,93.38,0,52.51,22,92.75t61.22,62.12q39.24,22,88.71,22,61.23,0,103.27-31.87t56.89-81.29h-93.37q-20.41,41.38-68.64,41.43-33.39,0-56.27-21-17.13-15.76-23.17-40.52a117.27,117.27,0,0,1-2.8-17.6h250.44a203.25,203.25,0,0,0,2.47-33.4A207.31,207.31,0,0,0,1291.25,133.24ZM1068.92,90.57c14.6-13,32.68-19.46,54.08-19.46q34,0,57.51,20.08a66.48,66.48,0,0,1,23.16,42.05H1044.23Q1050.72,106.69,1068.92,90.57Z" fill="#fff"/>
+    <circle id="wordmark-on-charcoal--dot" cx="1686.8" cy="284.81" r="64.13" fill="#cf693d"/>
+  </g>
+      <text x="677.0" y="594" font-family="DM Sans, sans-serif" font-size="12" font-weight="500" fill="#FFFFFF" opacity="0.75">On Chocolate</text>
+    </g>
+    <g id="wordmark-on-teal-card">
+      <rect x="959.5" y="460" width="278" height="150" rx="14" fill="#CF693D"/>
+  <g id="wordmark-on-teal" transform="translate(988.50,506.00) scale(0.129069)">
+    <path id="wordmark-on-teal--letter-r" d="M84.28,52.56V5.42H0v333.5H84.28V205.18c0-30.93,3.15-48.74,13-64.13C135.55,81.55,210.9,85,210.9,85V.62C172.65.62,113.87,10.61,84.28,52.56Z" fill="#fff"/>
+    <path id="wordmark-on-teal--letter-a" d="M484.09,5.42V53Q467.2,30.05,439.21,15.05T373.92,0q-42.78,0-77.38,21.07t-54.78,60.2Q221.62,120.38,221.57,171q0,51.14,20.19,90.58t54.78,61.12q34.59,21.68,76.73,21.68,37.38,0,65.94-15.38c19.08-10.23,34-23.15,44.88-38.8v48.76h84.83V5.42ZM472,224.82q-12,22-32.51,33.71a86.72,86.72,0,0,1-43.94,11.76,82.65,82.65,0,0,1-43-12Q332.39,246.16,320,223.61T307.66,171c0-20.09,4.12-37.41,12.36-52.09s19-25.79,32.18-33.39A85.26,85.26,0,0,1,395.55,74a86.58,86.58,0,0,1,43.94,11.72Q460,97.51,472,119.47t12.09,52.7Q484.09,202.86,472,224.82Z" fill="#fff"/>
+    <path id="wordmark-on-teal--letter-v" d="M849.26,5.42,765,261.26,680.7,5.42H590.41l122.8,333.5H815.55L939,5.42Z" fill="#fff"/>
+    <polygon id="wordmark-on-teal--letter-x" points="1558.32 5.79 1472.16 5.79 1403.88 108.48 1335.62 5.79 1249.46 5.79 1360.8 173.27 1250.69 338.86 1336.88 338.86 1403.9 238.06 1470.92 338.86 1557.09 338.86 1446.98 173.27 1558.32 5.79" fill="#fff"/>
+    <path id="wordmark-on-teal--letter-e" d="M1257,129.7a163.68,163.68,0,0,0-17.78-51.16,144.1,144.1,0,0,0-58.4-58.07Q1143.21,0,1095.64,0q-49.32,0-87.29,21.07t-59,60.2q-21,39.11-21.07,90.9,0,51.12,21.39,90.3t59.6,60.47q38.21,21.39,86.36,21.4,59.59,0,100.53-31t55.38-79.14h-90.89q-19.87,40.29-66.83,40.33-32.5,0-54.78-20.46-16.66-15.36-22.55-39.46a115,115,0,0,1-2.73-17.13h243.8a196.19,196.19,0,0,0,2.41-32.51A201.54,201.54,0,0,0,1257,129.7ZM1040.58,88.17c14.22-12.64,31.81-18.94,52.65-18.94q33.13,0,56,19.54a64.76,64.76,0,0,1,22.55,40.93H1016.55Q1022.87,103.87,1040.58,88.17Z" fill="#fff"/>
+    <circle id="wordmark-on-teal--dot" cx="1642.09" cy="277.26" r="62.43" fill="#1c1714"/>
+  </g>
+      <text x="975.5" y="594" font-family="DM Sans, sans-serif" font-size="12" font-weight="500" fill="#FFFFFF" opacity="0.75">On Terracotta</text>
+    </g>
+    <g id="wordmark-on-white-card">
+      <rect x="1258.0" y="460" width="278" height="150" rx="14" fill="#FFFFFF" stroke="#E2D9CC" stroke-width="1.5"/>
+  <g id="wordmark-on-white" transform="translate(1287.00,506.00) scale(0.129069)">
+    <path id="wordmark-on-white--letter-r" d="M84.28,52.56V5.42H0v333.5H84.28V205.18c0-30.93,3.15-48.74,13-64.13C135.55,81.55,210.9,85,210.9,85V.62C172.65.62,113.87,10.61,84.28,52.56Z" fill="#000000"/>
+    <path id="wordmark-on-white--letter-a" d="M484.09,5.42V53Q467.2,30.05,439.21,15.05T373.92,0q-42.78,0-77.38,21.07t-54.78,60.2Q221.62,120.38,221.57,171q0,51.14,20.19,90.58t54.78,61.12q34.59,21.68,76.73,21.68,37.38,0,65.94-15.38c19.08-10.23,34-23.15,44.88-38.8v48.76h84.83V5.42ZM472,224.82q-12,22-32.51,33.71a86.72,86.72,0,0,1-43.94,11.76,82.65,82.65,0,0,1-43-12Q332.39,246.16,320,223.61T307.66,171c0-20.09,4.12-37.41,12.36-52.09s19-25.79,32.18-33.39A85.26,85.26,0,0,1,395.55,74a86.58,86.58,0,0,1,43.94,11.72Q460,97.51,472,119.47t12.09,52.7Q484.09,202.86,472,224.82Z" fill="#000000"/>
+    <path id="wordmark-on-white--letter-v" d="M849.26,5.42,765,261.26,680.7,5.42H590.41l122.8,333.5H815.55L939,5.42Z" fill="#000000"/>
+    <polygon id="wordmark-on-white--letter-x" points="1558.32 5.79 1472.16 5.79 1403.88 108.48 1335.62 5.79 1249.46 5.79 1360.8 173.27 1250.69 338.86 1336.88 338.86 1403.9 238.06 1470.92 338.86 1557.09 338.86 1446.98 173.27 1558.32 5.79" fill="#000000"/>
+    <path id="wordmark-on-white--letter-e" d="M1257,129.7a163.68,163.68,0,0,0-17.78-51.16,144.1,144.1,0,0,0-58.4-58.07Q1143.21,0,1095.64,0q-49.32,0-87.29,21.07t-59,60.2q-21,39.11-21.07,90.9,0,51.12,21.39,90.3t59.6,60.47q38.21,21.39,86.36,21.4,59.59,0,100.53-31t55.38-79.14h-90.89q-19.87,40.29-66.83,40.33-32.5,0-54.78-20.46-16.66-15.36-22.55-39.46a115,115,0,0,1-2.73-17.13h243.8a196.19,196.19,0,0,0,2.41-32.51A201.54,201.54,0,0,0,1257,129.7ZM1040.58,88.17c14.22-12.64,31.81-18.94,52.65-18.94q33.13,0,56,19.54a64.76,64.76,0,0,1,22.55,40.93H1016.55Q1022.87,103.87,1040.58,88.17Z" fill="#000000"/>
+    <circle id="wordmark-on-white--dot" cx="1642.09" cy="277.26" r="62.43" fill="#000000"/>
+  </g>
+      <text x="1274.0" y="594" font-family="DM Sans, sans-serif" font-size="12" font-weight="500" fill="#1C1714" opacity="0.75">Monochrome (White)</text>
+    </g>
+  </g>
+
+  <!-- Icon Variants -->
+  <text x="64" y="654" font-family="Poppins, sans-serif" font-size="14" font-weight="600" letter-spacing="2" fill="#1C1714">ICON MARK (R.)</text>
+  <g id="icon-variants">
+    <g id="icon-full-colour-card">
+      <rect x="64.0" y="672" width="278" height="160" rx="14" fill="#F5F0E8" stroke="#E2D9CC" stroke-width="1.5"/>
+  <g id="icon-full-colour" transform="translate(158.00,704.00) scale(1.250000)">
+    <circle id="icon-full-colour--dot" cx="62.24" cy="55.94" r="9.76" fill="#1c1714"/>
+    <path id="icon-full-colour--letter-r" d="M33.89,65.71H49.14L33.42,39.07q7.44-2,11.2-7.2a19.59,19.59,0,0,0,3.77-11.72A19.8,19.8,0,0,0,45.7,9.93a18.72,18.72,0,0,0-8.05-7.25A28.74,28.74,0,0,0,24.66,0H0V65.71H13.18V40.79h6.6ZM13.18,10.92h11q5.37,0,8,2.49a9.21,9.21,0,0,1,2.64,7,9.64,9.64,0,0,1-2.64,7.2q-2.62,2.6-8,2.59h-11Z" fill="#cf693d"/>
+  </g>
+      <text x="80.0" y="816" font-family="DM Sans, sans-serif" font-size="12" font-weight="500" fill="#1C1714" opacity="0.75">Icon Full Colour</text>
+    </g>
+    <g id="icon-on-black-card">
+      <rect x="362.5" y="672" width="278" height="160" rx="14" fill="#000000"/>
+  <g id="icon-on-black" transform="translate(456.50,704.00) scale(1.250000)">
+    <circle id="icon-on-black--dot" cx="62.24" cy="55.94" r="9.76" fill="#fff"/>
+    <path id="icon-on-black--letter-r" d="M33.89,65.71H49.14L33.42,39.07q7.44-2,11.2-7.2a19.59,19.59,0,0,0,3.77-11.72A19.8,19.8,0,0,0,45.7,9.93a18.72,18.72,0,0,0-8.05-7.25A28.74,28.74,0,0,0,24.66,0H0V65.71H13.18V40.79h6.6ZM13.18,10.92h11q5.37,0,8,2.49a9.21,9.21,0,0,1,2.64,7,9.64,9.64,0,0,1-2.64,7.2q-2.62,2.6-8,2.59h-11Z" fill="#fff"/>
+  </g>
+      <text x="378.5" y="816" font-family="DM Sans, sans-serif" font-size="12" font-weight="500" fill="#FFFFFF" opacity="0.75">Icon On Black</text>
+    </g>
+    <g id="icon-on-charcoal-card">
+      <rect x="661.0" y="672" width="278" height="160" rx="14" fill="#1C1714"/>
+  <g id="icon-on-charcoal" transform="translate(755.00,704.00) scale(1.250000)">
+    <circle id="icon-on-charcoal--dot" cx="62.24" cy="55.94" r="9.76" fill="#cf693d"/>
+    <path id="icon-on-charcoal--letter-r" d="M33.89,65.71H49.14L33.42,39.07q7.44-2,11.2-7.2a19.59,19.59,0,0,0,3.77-11.72A19.8,19.8,0,0,0,45.7,9.93a18.72,18.72,0,0,0-8.05-7.25A28.74,28.74,0,0,0,24.66,0H0V65.71H13.18V40.79h6.6ZM13.18,10.92h11q5.37,0,8,2.49a9.21,9.21,0,0,1,2.64,7,9.64,9.64,0,0,1-2.64,7.2q-2.62,2.6-8,2.59h-11Z" fill="#fff"/>
+  </g>
+      <text x="677.0" y="816" font-family="DM Sans, sans-serif" font-size="12" font-weight="500" fill="#FFFFFF" opacity="0.75">Icon On Chocolate</text>
+    </g>
+    <g id="icon-on-teal-card">
+      <rect x="959.5" y="672" width="278" height="160" rx="14" fill="#CF693D"/>
+  <g id="icon-on-teal" transform="translate(1053.50,704.00) scale(1.250000)">
+    <circle id="icon-on-teal--dot" cx="62.24" cy="55.94" r="9.76" fill="#1c1714"/>
+    <path id="icon-on-teal--letter-r" d="M33.89,65.71H49.14L33.42,39.07q7.44-2,11.2-7.2a19.59,19.59,0,0,0,3.77-11.72A19.8,19.8,0,0,0,45.7,9.93a18.72,18.72,0,0,0-8.05-7.25A28.74,28.74,0,0,0,24.66,0H0V65.71H13.18V40.79h6.6ZM13.18,10.92h11q5.37,0,8,2.49a9.21,9.21,0,0,1,2.64,7,9.64,9.64,0,0,1-2.64,7.2q-2.62,2.6-8,2.59h-11Z" fill="#fff"/>
+  </g>
+      <text x="975.5" y="816" font-family="DM Sans, sans-serif" font-size="12" font-weight="500" fill="#FFFFFF" opacity="0.75">Icon On Terracotta</text>
+    </g>
+    <g id="icon-on-white-card">
+      <rect x="1258.0" y="672" width="278" height="160" rx="14" fill="#FFFFFF" stroke="#E2D9CC" stroke-width="1.5"/>
+  <g id="icon-on-white" transform="translate(1352.00,704.00) scale(1.250000)">
+    <circle id="icon-on-white--dot" cx="62.24" cy="55.94" r="9.76" fill="#000000"/>
+    <path id="icon-on-white--letter-r" d="M33.89,65.71H49.14L33.42,39.07q7.44-2,11.2-7.2a19.59,19.59,0,0,0,3.77-11.72A19.8,19.8,0,0,0,45.7,9.93a18.72,18.72,0,0,0-8.05-7.25A28.74,28.74,0,0,0,24.66,0H0V65.71H13.18V40.79h6.6ZM13.18,10.92h11q5.37,0,8,2.49a9.21,9.21,0,0,1,2.64,7,9.64,9.64,0,0,1-2.64,7.2q-2.62,2.6-8,2.59h-11Z" fill="#000000"/>
+  </g>
+      <text x="1274.0" y="816" font-family="DM Sans, sans-serif" font-size="12" font-weight="500" fill="#1C1714" opacity="0.75">Icon Monochrome</text>
+    </g>
+  </g>
+
+  <!-- Brand Colour Palette -->
+  <text x="64" y="882" font-family="Poppins, sans-serif" font-size="14" font-weight="600" letter-spacing="2" fill="#1C1714">BRAND COLOUR PALETTE</text>
+  <g id="brand-palette">
+    <g id="swatch-terracotta">
+      <rect x="64.0" y="900" width="228" height="110" rx="12" fill="#CF693D"/>
+      <text x="80.0" y="968" font-family="Poppins, sans-serif" font-size="18" font-weight="700" fill="#FFFFFF">#CF693D</text>
+      <text x="80.0" y="992" font-family="DM Sans, sans-serif" font-size="12" fill="#FFFFFF" opacity="0.85">Terracotta (Primary)</text>
+    </g>
+    <g id="swatch-chocolate">
+      <rect x="312.8" y="900" width="228" height="110" rx="12" fill="#1C1714"/>
+      <text x="328.8" y="968" font-family="Poppins, sans-serif" font-size="18" font-weight="700" fill="#FFFFFF">#1C1714</text>
+      <text x="328.8" y="992" font-family="DM Sans, sans-serif" font-size="12" fill="#FFFFFF" opacity="0.85">Chocolate (Primary)</text>
+    </g>
+    <g id="swatch-cream">
+      <rect x="561.6" y="900" width="228" height="110" rx="12" fill="#F5F0E8" stroke="#D8CEBE" stroke-width="1.5"/>
+      <text x="577.6" y="968" font-family="Poppins, sans-serif" font-size="18" font-weight="700" fill="#1C1714">#F5F0E8</text>
+      <text x="577.6" y="992" font-family="DM Sans, sans-serif" font-size="12" fill="#1C1714" opacity="0.85">Cream (Primary)</text>
+    </g>
+    <g id="swatch-green">
+      <rect x="810.4" y="900" width="228" height="110" rx="12" fill="#0F602F"/>
+      <text x="826.4" y="968" font-family="Poppins, sans-serif" font-size="18" font-weight="700" fill="#FFFFFF">#0F602F</text>
+      <text x="826.4" y="992" font-family="DM Sans, sans-serif" font-size="12" fill="#FFFFFF" opacity="0.85">Forest Green (Secondary)</text>
+    </g>
+    <g id="swatch-orange">
+      <rect x="1059.2" y="900" width="228" height="110" rx="12" fill="#CA4C16"/>
+      <text x="1075.2" y="968" font-family="Poppins, sans-serif" font-size="18" font-weight="700" fill="#FFFFFF">#CA4C16</text>
+      <text x="1075.2" y="992" font-family="DM Sans, sans-serif" font-size="12" fill="#FFFFFF" opacity="0.85">Burnt Orange (Secondary)</text>
+    </g>
+    <g id="swatch-offwhite">
+      <rect x="1308.0" y="900" width="228" height="110" rx="12" fill="#F8F7F5" stroke="#D8CEBE" stroke-width="1.5"/>
+      <text x="1324.0" y="968" font-family="Poppins, sans-serif" font-size="18" font-weight="700" fill="#1C1714">#F8F7F5</text>
+      <text x="1324.0" y="992" font-family="DM Sans, sans-serif" font-size="12" fill="#1C1714" opacity="0.85">Off-White (Secondary)</text>
+    </g>
+  </g>
+
+  <!-- Typography -->
+  <g id="typography-spec">
+    <rect x="64" y="1044" width="1472" height="136" rx="14" fill="#FFFFFF" stroke="#E2D9CC" stroke-width="1.5"/>
+    <text x="92" y="1078" font-family="Poppins, sans-serif" font-size="13" font-weight="600" letter-spacing="2" fill="#CF693D">TYPOGRAPHY</text>
+    <text x="92" y="1116" font-family="Poppins, sans-serif" font-size="26" font-weight="700" fill="#1C1714">Poppins — Bold / SemiBold / Medium</text>
+    <text x="92" y="1148" font-family="DM Sans, sans-serif" font-size="16" fill="#5A5048">Headlines, display titles, pills &amp; brand lockups</text>
+    <text x="820" y="1116" font-family="DM Sans, sans-serif" font-size="26" font-weight="500" fill="#1C1714">DM Sans — Regular / Medium / SemiBold</text>
+    <text x="820" y="1148" font-family="DM Sans, sans-serif" font-size="16" fill="#5A5048">Body copy, UI labels, captions &amp; technical specs</text>
+  </g>
+</svg>
